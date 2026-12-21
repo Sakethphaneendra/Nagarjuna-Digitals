@@ -229,83 +229,117 @@ window.addEventListener("resize", () => {
 // OUR SERVICES  (cards + product popup)
 // =========================================================
 (function () {
-  // WhatsApp number that receives orders (country code + number, no +)
+  // WhatsApp number that receives orders and enquiries (country code + number, no +)
   const WHATSAPP_NUMBER = "919063933933";
 
-  // ---------- Default sizes, qualities and prices ----------
-  // Every service uses these unless it sets its own (see "Shop Boards" below for an example).
+  // ---------- Default settings for "order" services ----------
+  // A service uses these unless it sets its own value (see Posters / Vinyl below).
   const DEFAULTS = {
-    unit: "in",          // shown as "2×3 in"
-    unitLabel: "Inches",   // shown on the size buttons
+    unit: "in",              // shown as "2×3 in"
+    unitLabel: "Inches",     // shown on the size buttons
     sizes: [
       { w: 2, h: 3, prices: { normal: 99, star: 199 } },
-      { w: 4, h: 3, prices: { normal: 180, star: 360 } },   // placeholder
-      { w: 6, h: 4, prices: { normal: 360, star: 720 } }    // placeholder
+      { w: 4, h: 3, prices: { normal: 180, star: 360 } },
+      { w: 6, h: 4, prices: { normal: 360, star: 720 } }
     ],
+    qualityLabel: "Flex Quality",
     qualities: [
       { id: "normal", label: "Normal Flex" },
       { id: "star", label: "Star Flex", tag: "Premium" }
     ],
-    // Custom size price = Length × Height × rate (per sq.in)
-    customRate: { normal: 15, star: 30 },
-    // Design charges: shown big with the old price struck out
-    design: { mrp: 249, price: 99 }
+    custom: true,                                   // show the "Custom Size" option
+    customRate: { normal: 15, star: 30, vinyl: 30 }, // price per sq. unit
+    rollWidths: [2, 3, 4, 6, 8, 10],                // available roll widths
+    // Design add-on: 1st design ₹99, each extra design +₹50, never more than ₹500 in total
+    design: { mrp: 249, first: 99, extra: 50, max: 500 }
   };
 
-  // Placeholder photos — replace with your own, e.g. "images/flex-printing-1.jpg"
-  const pics = (seed) => [1, 2, 3, 4].map((n) => `https://picsum.photos/seed/nd-${seed}-${n}/900/700`);
+  // Images live in the Src folder, named like  Src/Flex_Printing_Image_1.jpeg
+  // Missing files are skipped automatically, so add as many as you like (up to IMAGE_COUNT).
+  const IMAGE_FOLDER = "Src";
+  const IMAGE_COUNT = 5;
+  const imagesFor = (file) =>
+    Array.from({ length: IMAGE_COUNT }, (_, i) => `${IMAGE_FOLDER}/${file}_Image_${i + 1}.jpeg`);
 
   // ---------- Services ----------
+  // type: "order"   → sizes, quality, quantity, design and price
+  //       "enquiry" → no price list; "contact us for the best price" + WhatsApp enquiry
+  //       "help"    → lighting / fixing questions + WhatsApp help request (call back in 30 min)
   const services = [
     {
-      id: "flex", name: "Flex Printing", featured: true, tone: "blue", startsAt: 99,
+      id: "flex", file: "Flex_Printing", name: "Flex Printing", featured: true, tone: "blue",
+      type: "order", pill: "Starts at just ₹99",
       desc: "High-resolution flex printing for shop fronts, events and promotions. Vibrant colours that stay bright outdoors.",
-      images: pics("flex")
+      qualities: [
+        { id: "normal", label: "Normal Flex" },
+        { id: "star", label: "Star Flex", tag: "Premium" },
+        { id: "vinyl", label: "Vinyl" }
+      ],
+      sizes: [
+        { w: 2, h: 3, prices: { normal: 99, star: 199, vinyl: 199 } },
+        { w: 4, h: 3, prices: { normal: 180, star: 360, vinyl: 360 } },
+        { w: 6, h: 4, prices: { normal: 360, star: 720, vinyl: 720 } }
+      ]
     },
     {
-      id: "billboard", name: "Bill Boards", tone: "peach", startsAt: 99,
-      desc: "Large-format hoardings and bill boards that get your brand noticed from a distance.",
-      images: pics("billboard")
+      id: "billboard", file: "Bill_Boards", name: "Bill Boards", tone: "peach",
+      type: "help", pill: "Get free help", requestName: "Bill Board",
+      desc: "Large-format hoardings and bill boards that get your brand noticed from a distance. Tell us what you need and our team will guide you."
     },
     {
-      id: "banner", name: "Outdoor Banners", tone: "lav", startsAt: 99,
-      desc: "Weather-resistant outdoor banners with eyelets, ready to hang for sales, openings and events.",
-      images: pics("banner")
+      id: "banner", file: "Outdoor_Banners", name: "Outdoor Banners", tone: "lav",
+      type: "order", pill: "Starts at just ₹99",
+      desc: "Weather-resistant outdoor banners with eyelets, ready to hang for sales, openings and events."
     },
     {
-      id: "cards", name: "Visiting Cards", tone: "pink", startsAt: 99,
+      id: "cards", file: "Visiting_Cards", name: "Visiting Cards", tone: "pink",
+      type: "enquiry", pill: "Check Prices",
       desc: "Sharp, professional visiting cards that leave a lasting first impression.",
-      images: pics("cards")
+      offer: { price: "₹300", text: "per 100 visiting cards" }
     },
     {
-      id: "sunboard", name: "Sun Boards", tone: "orange", startsAt: 99,
-      desc: "Rigid, lightweight sun boards for indoor signage, displays and name boards.",
-      images: pics("sunboard")
+      id: "sunboard", file: "Sun_Boards", name: "Sun Boards", tone: "orange",
+      type: "enquiry", pill: "Get best price",
+      desc: "Rigid, lightweight sun boards for indoor signage, displays and name boards."
     },
     {
-      id: "standee", name: "Standies", sub: "(Roll Up)", tone: "lav", startsAt: 99,
+      id: "standee", file: "Standies", name: "Standies", sub: "(Roll Up)", tone: "lav",
+      type: "enquiry", pill: "Check Prices",
       desc: "Portable roll-up standees for exhibitions, counters and shop entrances. Sets up in seconds.",
-      images: pics("standee")
+      offer: { price: "₹399", text: "Roll-up standee 6×3 ft · includes flex + stand · 1 day rent" }
     },
     {
-      id: "poster", name: "Posters", tone: "peach", startsAt: 99,
+      id: "poster", file: "Posters", name: "Posters", tone: "peach",
+      type: "order", pill: "Starts at just ₹50",
       desc: "Bright, crisp posters for promotions, offers, events and décor.",
-      images: pics("poster")
+      custom: false,
+      qualityLabel: "Quality",
+      qualities: [
+        { id: "normal", label: "Normal" },
+        { id: "sticker", label: "Sticker" },
+        { id: "board", label: "Board" }
+      ],
+      sizes: [
+        { label: "A4", prices: { normal: 50, sticker: 100, board: 150 } },  // Board: placeholder
+        { label: "A3", prices: { normal: 100, sticker: 200, board: 300 } } // A3: placeholders
+      ]
     },
     {
-      id: "vinyl", name: "Vinyl Printing", tone: "pink", startsAt: 99,
+      id: "vinyl", file: "Vinyl_Printing", name: "Vinyl Printing", tone: "pink",
+      type: "order", pill: "Starts at just ₹180",   
       desc: "Vinyl prints and stickers for glass, walls, vehicles and products — custom cut to any shape.",
-      images: pics("vinyl")
+      qualityLabel: "Material",
+      qualities: [{ id: "vinyl", label: "Vinyl Sticker", tag: "₹30 / sq.in" }],
+      // no prices here → price = width × height × ₹30  (2×3 = ₹180)
+      sizes: [{ w: 2, h: 3 }, { w: 4, h: 3 }, { w: 6, h: 4 }]
     },
     {
-      id: "shopboard", name: "Shop Boards", tone: "mint", startsAt: 99,
-      desc: "Eye-catching shop name boards — designed, printed and installed by our team.",
-      images: pics("shopboard")
-      // Example of per-service settings (uncomment and edit to use):
-      // sizes: [{ w: 8, h: 3, prices: { normal: 900, star: 1100 } }],
-      // customRate: { normal: 18, star: 24 },
+      id: "shopboard", file: "Shop_Boards", name: "Shop Boards", tone: "mint",
+      type: "help", pill: "Get free help", requestName: "Shop Board",
+      desc: "Eye-catching shop name boards — designed, printed and installed by our team. Tell us what you need and we'll guide you."
     }
   ];
+  services.forEach((s) => (s.images = imagesFor(s.file)));
 
   // ---------- Card illustrations ----------
   const ART = {
@@ -404,7 +438,7 @@ window.addEventListener("resize", () => {
         <span class="svc-card__art" aria-hidden="true">${ART[s.id] || ""}</span>
         <span class="svc-card__body">
           <span class="svc-card__title">${s.name}${s.sub ? `<small>${s.sub}</small>` : ""}</span>
-          <span class="svc-card__pill">Starts at just ₹${s.startsAt} ${CHEVRON}</span>
+          <span class="svc-card__pill">${s.pill} ${CHEVRON}</span>
         </span>
       </button>`
     )
@@ -415,13 +449,20 @@ window.addEventListener("resize", () => {
   const modal = $("svcModal");
   const el = {
     title: $("svcTitle"), crumb: $("svcCrumb"), desc: $("svcDesc"),
+    modeOrder: $("svcModeOrder"), modeEnquiry: $("svcModeEnquiry"), modeHelp: $("svcModeHelp"),
+    form: $("svcContactForm"), name: $("svcName"), notes: $("svcNotes"),
     price: $("svcPrice"), note: $("svcPriceNote"),
-    sizes: $("svcSizes"), qualities: $("svcQualities"),
+    sizes: $("svcSizes"), qualityLabel: $("svcQualityLabel"), qualities: $("svcQualities"),
     custom: $("svcCustom"), len: $("svcLen"), hei: $("svcHei"),
     qty: $("svcQty"), minus: $("svcQtyMinus"), plus: $("svcQtyPlus"),
     dMrp: $("svcDesignMrp"), dPrice: $("svcDesignPrice"), dOff: $("svcDesignOff"),
-    summary: $("svcSummary"), total: $("svcTotal"), cta: $("svcCta"),
-    img: $("svcImg"), thumbs: $("svcThumbs"), prev: $("svcPrev"), next: $("svcNext")
+    dToggle: modal.querySelectorAll("[data-design]"), dCount: $("svcDesignCount"),
+    dBreak: $("svcDesignBreak"), dQty: $("svcDesQty"), dMinus: $("svcDesMinus"), dPlus: $("svcDesPlus"),
+    offer: $("svcOffer"), offerPrice: $("svcOfferPrice"), offerText: $("svcOfferText"),
+    helpGroups: modal.querySelectorAll("[data-help]"),
+    summary: $("svcSummary"), total: $("svcTotal"), totalNote: $("svcTotalNote"),
+    cta: $("svcCta"), ctaText: $("svcCtaText"),
+    img: $("svcImg"), empty: $("svcImgEmpty"), thumbs: $("svcThumbs"), prev: $("svcPrev"), next: $("svcNext")
   };
 
   const inr = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
@@ -429,37 +470,42 @@ window.addEventListener("resize", () => {
 
   let state = null;
   let lastFocus = null;
+  let galleryToken = 0;
 
+  // ---------- Open / close ----------
   function openService(id) {
     const svc = services.find((s) => s.id === id);
     if (!svc) return;
     const cfg = { ...DEFAULTS, ...svc };
     const fullName = svc.sub ? `${svc.name} ${svc.sub}` : svc.name;
 
-    state = { svc, cfg, fullName, size: 0, quality: cfg.qualities[0].id, qty: 1, img: 0 };
+    state = {
+      svc, cfg, fullName,
+      size: 0, quality: cfg.qualities[0].id, qty: 1,
+      design: false, designs: 1,
+      help: { lighting: "With lighting", fixing: "Yes, need fixing" },
+      images: [], img: 0
+    };
 
     el.title.textContent = fullName;
     el.crumb.textContent = fullName;
     el.desc.textContent = svc.desc || "";
-    document.querySelectorAll(".svc-unit").forEach((u) => (u.textContent = cfg.unit));
+    el.name.value = "";
+    el.notes.value = "";
 
-    // size buttons + custom
-    el.sizes.innerHTML =
-      cfg.sizes
-        .map((s, i) => `<button type="button" class="svc-chip" data-size="${i}">${s.w}×${s.h} ${cfg.unitLabel}</button>`)
-        .join("") +
-      `<button type="button" class="svc-chip svc-chip--custom" data-size="custom">Custom Size</button>`;
+    el.modeOrder.hidden = cfg.type !== "order";
+    el.modeEnquiry.hidden = cfg.type !== "enquiry";
+    el.modeHelp.hidden = cfg.type !== "help";
+    el.form.hidden = cfg.type === "order";
 
-    // quality buttons
-    el.qualities.innerHTML = cfg.qualities
-      .map((q) => `<button type="button" class="svc-chip" data-quality="${q.id}">${q.label}${q.tag ? ` <em>${q.tag}</em>` : ""}</button>`)
-      .join("");
-
-    // design charges
-    const d = cfg.design;
-    el.dMrp.textContent = inr(d.mrp);
-    el.dPrice.textContent = inr(d.price);
-    el.dOff.textContent = Math.round((1 - d.price / d.mrp) * 100) + "% OFF";
+    if (cfg.type === "order") setupOrder(cfg);
+    if (cfg.type === "enquiry") {
+      el.offer.hidden = !cfg.offer;
+      if (cfg.offer) {
+        el.offerPrice.textContent = cfg.offer.price;
+        el.offerText.textContent = cfg.offer.text;
+      }
+    }
 
     renderGallery();
     update();
@@ -473,6 +519,30 @@ window.addEventListener("resize", () => {
     setTimeout(() => modal.querySelector(".svc-close").focus(), 60);
   }
 
+  function setupOrder(cfg) {
+    document.querySelectorAll(".svc-unit").forEach((u) => (u.textContent = cfg.unit));
+
+    el.sizes.innerHTML =
+      cfg.sizes
+        .map((s, i) => `<button type="button" class="svc-chip" data-size="${i}">${s.label || `${s.w}×${s.h} ${cfg.unitLabel}`}</button>`)
+        .join("") +
+      (cfg.custom
+        ? `<button type="button" class="svc-chip svc-chip--custom" data-size="custom">
+             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+             Custom Size</button>`
+        : "");
+
+    el.qualityLabel.textContent = cfg.qualityLabel;
+    el.qualities.innerHTML = cfg.qualities
+      .map((q) => `<button type="button" class="svc-chip" data-quality="${q.id}">${q.label}${q.tag ? ` <em>${q.tag}</em>` : ""}</button>`)
+      .join("");
+
+    const d = cfg.design;
+    el.dMrp.textContent = inr(d.mrp);
+    el.dPrice.textContent = inr(d.first);
+    el.dOff.textContent = Math.round((1 - d.first / d.mrp) * 100) + "% OFF";
+  }
+
   function closeService() {
     if (!modal.classList.contains("is-open")) return;
     modal.classList.remove("is-open");
@@ -481,164 +551,226 @@ window.addEventListener("resize", () => {
     if (lastFocus) lastFocus.focus();
   }
 
-  // ---------- Price calculation ----------
-  function update() {
-    const { cfg } = state;
-    const quality = cfg.qualities.find((q) => q.id === state.quality);
-    let price = null;
-    let sizeText = "";
-    let note = "";
-
-   
-if (state.size === "custom") {
-  const L = parseFloat(el.len.value);
-  const H = parseFloat(el.hei.value);
-
-  const rate = cfg.customRate[state.quality];
-
-  // Available flex roll widths in feet
-  const availableRollWidths = [2, 3, 4, 6, 8, 10];
-
-  if (L > 0 && H > 0) {
-
-    // Check both possible orientations.
-    // Choose the orientation with the lowest billable area.
-    const possibleCuts = [];
-
-    availableRollWidths.forEach((rollWidth) => {
-
-      // Original orientation
-      if (rollWidth >= L) {
-        possibleCuts.push({
-          rollWidth: rollWidth,
-          cutLength: H,
-          area: rollWidth * H
-        });
-      }
-
-      // Rotated orientation
-      if (rollWidth >= H) {
-        possibleCuts.push({
-          rollWidth: rollWidth,
-          cutLength: L,
-          area: rollWidth * L
-        });
-      }
-
-    });
-
-    if (possibleCuts.length > 0) {
-
-      // Find the least expensive usable roll orientation
-      possibleCuts.sort((a, b) => a.area - b.area);
-
-      const bestCut = possibleCuts[0];
-
-      const actualWidth = bestCut.rollWidth;
-      const actualLength = bestCut.cutLength;
-      const billableArea = bestCut.area;
-
-      price = billableArea * rate;
-
-      sizeText = `${num(L)}×${num(H)} ${cfg.unit}`;
-
-      note =
-        `Customer size: ${num(L)}×${num(H)} in | ` +
-        `Charged roll: ${num(actualWidth)}×${num(actualLength)} in | ` +
-        `${num(billableArea)} sq.in × ₹${rate}`;
-
-    } else {
-
-      price = null;
-      sizeText = "Roll width unavailable";
-
-      note =
-        "This size exceeds our available roll widths. " +
-        "Please contact us for a quotation.";
-
-    }
-
-  } else {
-
-    price = null;
-    sizeText = "Custom size";
-
-    note = "Enter length and height to calculate your price.";
-
+  // ---------- Prices ----------
+  // Price of a ready-made size: its own price, or width × height × rate
+  function sizePrice(cfg, s, quality) {
+    if (s.prices && s.prices[quality] != null) return s.prices[quality];
+    return s.w * s.h * cfg.customRate[quality];
   }
 
-} else {
-  const s = cfg.sizes[state.size];
+  // Custom size: charged on the cheapest roll width that fits (either orientation)
+  function customPrice(cfg, L, H, rate) {
+    const u = cfg.unit;
+    if (!(L > 0 && H > 0)) {
+      return { price: null, sizeText: "Custom size", note: "Enter length and height to calculate your price." };
+    }
+    const cuts = [];
+    cfg.rollWidths.forEach((roll) => {
+      if (roll >= L) cuts.push({ roll, cut: H, area: roll * H });
+      if (roll >= H) cuts.push({ roll, cut: L, area: roll * L });
+    });
+    if (!cuts.length) {
+      return {
+        price: null,
+        sizeText: `${num(L)}×${num(H)} ${u}`,
+        note: "This size is wider than our rolls. Please contact us for a quotation."
+      };
+    }
+    cuts.sort((a, b) => a.area - b.area);
+    const best = cuts[0];
+    return {
+      price: best.area * rate,
+      sizeText: `${num(L)}×${num(H)} ${u}`,
+      note: `Your size ${num(L)}×${num(H)} ${u} · charged on ${num(best.roll)}×${num(best.cut)} ${u} roll · ${num(best.area)} sq.${u} × ₹${rate}`
+    };
+  }
 
-  price = s.prices[state.quality];
+  // 1st design ₹99, every extra design +₹50, capped at ₹500
+  function designCost(d, n) {
+    return Math.min(d.max, d.first + d.extra * (n - 1));
+  }
 
-  sizeText = `${s.w}×${s.h} ${cfg.unit}`;
+  // ---------- Update everything ----------
+  function update() {
+    const { cfg } = state;
+    if (cfg.type === "order") updateOrder();
+    else if (cfg.type === "enquiry") updateEnquiry();
+    else updateHelp();
+  }
 
-  note = `Price for 1 piece · ${quality.label}`;
-}
+  function updateOrder() {
+    const { cfg } = state;
+    const quality = cfg.qualities.find((q) => q.id === state.quality);
+    let price, sizeText, note;
 
+    if (state.size === "custom") {
+      ({ price, sizeText, note } = customPrice(cfg, parseFloat(el.len.value), parseFloat(el.hei.value), cfg.customRate[state.quality]));
+    } else {
+      const s = cfg.sizes[state.size];
+      price = sizePrice(cfg, s, state.quality);
+      sizeText = s.label || `${s.w}×${s.h} ${cfg.unit}`;
+      note = `Price for 1 piece · ${quality.label}`;
+    }
 
     el.custom.hidden = state.size !== "custom";
     el.price.textContent = price == null ? "—" : inr(price);
     el.note.textContent = note;
     el.qty.textContent = state.qty;
 
-    const total = price == null ? null : price * state.qty;
-    el.summary.textContent = `${sizeText} · ${quality.label} · ${state.qty} pc`;
+    // design add-on
+    const d = cfg.design;
+    const dCost = state.design ? designCost(d, state.designs) : 0;
+    el.dCount.hidden = !state.design;
+    el.dQty.textContent = state.designs;
+    el.dToggle.forEach((b) => {
+      const on = (b.dataset.design === "yes") === state.design;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-checked", on);
+    });
+    if (state.designs === 1) {
+      el.dBreak.textContent = `1 design · ${inr(d.first)}  (each extra +${inr(d.extra)}, max ${inr(d.max)})`;
+    } else if (d.first + d.extra * (state.designs - 1) >= d.max) {
+      el.dBreak.textContent = `${state.designs} designs · ${inr(d.max)} max — no extra charge for more`;
+    } else {
+      el.dBreak.textContent = `${inr(d.first)} + ${state.designs - 1} × ${inr(d.extra)} = ${inr(dCost)}`;
+    }
+
+    // totals
+    const print = price == null ? null : price * state.qty;
+    const total = print == null ? null : print + dCost;
+    const designText = state.design ? ` + ${state.designs} design${state.designs > 1 ? "s" : ""}` : "";
+    el.summary.textContent = `${sizeText} · ${quality.label} · ${state.qty} pc${designText}`;
     el.total.textContent = total == null ? "—" : inr(total);
+    el.total.classList.remove("is-text");
+    el.totalNote.textContent = state.design ? `Includes ${inr(dCost)} design` : "Printing only · design optional";
 
-    // active buttons
-    el.sizes.querySelectorAll(".svc-chip").forEach((b) => {
-      const on = b.dataset.size === String(state.size);
-      b.classList.toggle("is-active", on);
-      b.setAttribute("aria-pressed", on);
-    });
-    el.qualities.querySelectorAll(".svc-chip").forEach((b) => {
-      const on = b.dataset.quality === state.quality;
-      b.classList.toggle("is-active", on);
-      b.setAttribute("aria-pressed", on);
-    });
+    markActive(el.sizes, "size", String(state.size));
+    markActive(el.qualities, "quality", state.quality);
 
-    // WhatsApp order message
     if (total == null) {
-      el.cta.classList.add("is-disabled");
-      el.cta.setAttribute("aria-disabled", "true");
-      el.cta.removeAttribute("href");
+      setCta(null, "Order on WhatsApp");
     } else {
       const msg =
         `Hello Nagarjuna Digitals, I would like to order:\n` +
         `Service: ${state.fullName}\n` +
         `Size: ${sizeText}\n` +
-        `Quality: ${quality.label}\n` +
+        `${cfg.qualityLabel}: ${quality.label}\n` +
         `Quantity: ${state.qty}\n` +
-        `Price: ${inr(total)} (+ design charges)`;
-      el.cta.classList.remove("is-disabled");
-      el.cta.removeAttribute("aria-disabled");
-      el.cta.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+        `Printing: ${inr(print)}\n` +
+        (state.design ? `Design: Yes, ${state.designs} design(s) – ${inr(dCost)}\n` : `Design: I have my own design\n`) +
+        `Total: ${inr(total)}`;
+      setCta(msg, "Order on WhatsApp");
     }
   }
 
-  // ---------- Image gallery ----------
-  function renderGallery() {
-    const imgs = state.svc.images || [];
-    el.thumbs.innerHTML = imgs
-      .map((src, i) => `<button type="button" class="svc-thumb" data-img="${i}" aria-label="Show image ${i + 1}"><img src="${src}" alt="" loading="lazy"></button>`)
-      .join("");
-    const multi = imgs.length > 1;
-    el.prev.hidden = el.next.hidden = el.thumbs.hidden = !multi;
-    showImage(0);
+  function contactLines() {
+    const name = el.name.value.trim();
+    const notes = el.notes.value.trim();
+    return (name ? `Name: ${name}\n` : "") + (notes ? `Details: ${notes}\n` : "");
   }
 
-  function showImage(i) {
-    const imgs = state.svc.images || [];
+  function updateEnquiry() {
+    const { cfg } = state;
+    el.summary.textContent = "Enquiry · reply on WhatsApp";
+    el.total.textContent = cfg.offer ? `From ${cfg.offer.price}` : "Best price";
+    el.total.classList.toggle("is-text", !cfg.offer);
+    el.totalNote.textContent = "Custom prices shared by our team";
+    const msg =
+      `Hello Nagarjuna Digitals,\n` +
+      `Enquiry about the Service: ${state.fullName}\n` +
+      contactLines() +
+      `Please contact me.`;
+    setCta(msg, "Send Enquiry");
+  }
+
+  function updateHelp() {
+    const { cfg } = state;
+    el.helpGroups.forEach((g) => markActive(g, "value", state.help[g.dataset.help]));
+    el.summary.textContent = "Free help request";
+    el.total.textContent = "Call back in 30 min";
+    el.total.classList.add("is-text");
+    el.totalNote.textContent = "Based on team availability";
+    const msg =
+      `Hello Nagarjuna Digitals,\n` +
+      `I need a ${cfg.requestName}.\n` +
+      `Lighting: ${state.help.lighting}\n` +
+      `Fixing / Installation: ${state.help.fixing}\n` +
+      contactLines() +
+      `Please contact me and help me with this.`;
+    setCta(msg, "Request Help");
+  }
+
+  function markActive(group, key, value) {
+    group.querySelectorAll(`[data-${key}]`).forEach((b) => {
+      const on = b.dataset[key] === value;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-pressed", on);
+    });
+  }
+
+  function setCta(message, label) {
+    el.ctaText.textContent = label;
+    if (!message) {
+      el.cta.classList.add("is-disabled");
+      el.cta.setAttribute("aria-disabled", "true");
+      el.cta.removeAttribute("href");
+      return;
+    }
+    el.cta.classList.remove("is-disabled");
+    el.cta.removeAttribute("aria-disabled");
+    el.cta.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+  }
+
+  // ---------- Image gallery (only images that exist are shown) ----------
+  function renderGallery() {
+    const token = ++galleryToken;
+    const srcs = state.svc.images || [];
+    const loaded = new Array(srcs.length).fill(false);
+
+    state.images = [];
+    el.thumbs.innerHTML = "";
+    el.img.hidden = true;
+    el.img.removeAttribute("src");
+    el.empty.hidden = false;
+    el.prev.hidden = el.next.hidden = el.thumbs.hidden = true;
+
+    srcs.forEach((src, i) => {
+      const probe = new Image();
+      probe.onload = () => {
+        if (token !== galleryToken) return; // another service was opened meanwhile
+        loaded[i] = true;
+        const current = state.images[state.img];
+        state.images = srcs.filter((_, n) => loaded[n]);
+        drawThumbs();
+        // keep image 1 first until the customer browses themselves
+        if (el.img.hidden || !state.browsed) showImage(0);
+        else showImage(state.images.indexOf(current), true);
+      };
+      probe.src = src;
+    });
+  }
+
+  function drawThumbs() {
+    const multi = state.images.length > 1;
+    el.prev.hidden = el.next.hidden = el.thumbs.hidden = !multi;
+    el.thumbs.innerHTML = state.images
+      .map((src, i) => `<button type="button" class="svc-thumb" data-img="${i}" aria-label="Show image ${i + 1}"><img src="${src}" alt=""></button>`)
+      .join("");
+  }
+
+  function showImage(i, silent) {
+    const imgs = state.images;
     if (!imgs.length) return;
     state.img = (i + imgs.length) % imgs.length;
-    el.img.src = imgs[state.img];
+    el.empty.hidden = true;
+    el.img.hidden = false;
     el.img.alt = `${state.fullName} — image ${state.img + 1}`;
-    // restart the fade-in
-    el.img.style.animation = "none";
-    void el.img.offsetWidth;
-    el.img.style.animation = "";
+    if (!silent) {
+      el.img.src = imgs[state.img];
+      el.img.style.animation = "none";
+      void el.img.offsetWidth;
+      el.img.style.animation = "";
+    }
     el.thumbs.querySelectorAll(".svc-thumb").forEach((t, n) => t.classList.toggle("is-active", n === state.img));
   }
 
@@ -670,18 +802,38 @@ if (state.size === "custom") {
   el.minus.addEventListener("click", () => { state.qty = Math.max(1, state.qty - 1); update(); });
   el.plus.addEventListener("click", () => { state.qty = Math.min(999, state.qty + 1); update(); });
 
-  el.prev.addEventListener("click", () => showImage(state.img - 1));
-  el.next.addEventListener("click", () => showImage(state.img + 1));
+  el.dToggle.forEach((b) =>
+    b.addEventListener("click", () => { state.design = b.dataset.design === "yes"; update(); })
+  );
+  el.dMinus.addEventListener("click", () => { state.designs = Math.max(1, state.designs - 1); update(); });
+  el.dPlus.addEventListener("click", () => { state.designs = Math.min(50, state.designs + 1); update(); });
+
+  el.helpGroups.forEach((g) =>
+    g.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-value]");
+      if (!b) return;
+      state.help[g.dataset.help] = b.dataset.value;
+      update();
+    })
+  );
+
+  el.name.addEventListener("input", update);
+  el.notes.addEventListener("input", update);
+
+  const browse = (i) => { state.browsed = true; showImage(i); };
+  el.prev.addEventListener("click", () => browse(state.img - 1));
+  el.next.addEventListener("click", () => browse(state.img + 1));
   el.thumbs.addEventListener("click", (e) => {
     const t = e.target.closest("[data-img]");
-    if (t) showImage(Number(t.dataset.img));
+    if (t) browse(Number(t.dataset.img));
   });
 
   modal.querySelectorAll("[data-svc-close]").forEach((b) => b.addEventListener("click", closeService));
   document.addEventListener("keydown", (e) => {
     if (!modal.classList.contains("is-open")) return;
     if (e.key === "Escape") closeService();
-    if (e.key === "ArrowRight" && e.target.tagName !== "INPUT") showImage(state.img + 1);
-    if (e.key === "ArrowLeft" && e.target.tagName !== "INPUT") showImage(state.img - 1);
+    const typing = e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA";
+    if (e.key === "ArrowRight" && !typing) browse(state.img + 1);
+    if (e.key === "ArrowLeft" && !typing) browse(state.img - 1);
   });
 })();

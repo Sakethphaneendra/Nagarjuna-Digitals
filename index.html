@@ -42,85 +42,156 @@
             <div class="svc-left">
                 <div class="svc-info">
                     <nav class="svc-crumbs" aria-label="Breadcrumb">
-                        <span>Home</span><span>/</span><span>Services</span><span>/</span><b id="svcCrumb">Flex
-                            Printing</b>
+                        <span>Home</span><span>/</span><span>Services</span><span>/</span><b id="svcCrumb">Flex Printing</b>
                     </nav>
 
                     <h3 class="svc-title" id="svcTitle">Flex Printing</h3>
                     <p class="svc-desc" id="svcDesc"></p>
 
-                    <div class="svc-pricebox">
-                        <span class="svc-price" id="svcPrice">₹250</span>
-                        <span class="svc-price__unit">/ piece</span>
-                    </div>
-                    <p class="svc-price__note" id="svcPriceNote"></p>
+                    <!-- ===== 1. ORDER: services with prices ===== -->
+                    <div class="svc-mode" id="svcModeOrder">
+                        <div class="svc-pricebox">
+                            <span class="svc-price" id="svcPrice">₹99</span>
+                            <span class="svc-price__unit">/ piece</span>
+                        </div>
+                        <p class="svc-price__note" id="svcPriceNote"></p>
 
-                    <h4 class="svc-label">Select Size</h4>
-                    <div class="svc-chips" id="svcSizes"></div>
+                        <h4 class="svc-label">Select Size</h4>
+                        <div class="svc-chips" id="svcSizes"></div>
 
-                    <div class="svc-custom" id="svcCustom" hidden>
-                        <label><span>Length (<span class="svc-unit">in</span>)</span>
-                            <input type="number" id="svcLen" min="0.5" step="0.5" value="3" inputmode="decimal" />
-                        </label>
-                        <span class="svc-custom__x" aria-hidden="true">×</span>
-                        <label><span>Height (<span class="svc-unit">in</span>)</span>
-                            <input type="number" id="svcHei" min="0.5" step="0.5" value="2" inputmode="decimal" />
-                        </label>
-                    </div>
-
-                    <h4 class="svc-label">Flex Quality</h4>
-                    <div class="svc-chips" id="svcQualities"></div>
-
-                    <h4 class="svc-label">Quantity</h4>
-                    <div class="svc-qty">
-                        <button type="button" id="svcQtyMinus" aria-label="Decrease quantity">−</button>
-                        <span id="svcQty" aria-live="polite">1</span>
-                        <button type="button" id="svcQtyPlus" aria-label="Increase quantity">+</button>
-                    </div>
-
-                    <div class="svc-design">
-                        <div class="svc-design__text">
-                            <strong>Need a Design?</strong>
-                            <small>Optional · Charged separately per design</small>
+                        <div class="svc-custom" id="svcCustom" hidden>
+                            <div class="svc-custom__head">
+                                <strong>Enter your custom size</strong>
+                                <small>Length × Height in <span class="svc-unit">in</span></small>
+                            </div>
+                            <div class="svc-custom__fields">
+                                <label><span>Length (<span class="svc-unit">in</span>)</span>
+                                    <input type="number" id="svcLen" min="0.5" step="0.5" value="3" inputmode="decimal" />
+                                </label>
+                                <span class="svc-custom__x" aria-hidden="true">×</span>
+                                <label><span>Height (<span class="svc-unit">in</span>)</span>
+                                    <input type="number" id="svcHei" min="0.5" step="0.5" value="2" inputmode="decimal" />
+                                </label>
+                            </div>
                         </div>
 
-                        <div class="svc-design__price">
-                            <s id="svcDesignMrp">₹150</s>
-                            <b id="svcDesignPrice">₹99</b>
-                            <span class="svc-off" id="svcDesignOff">34% OFF</span>
+                        <h4 class="svc-label" id="svcQualityLabel">Flex Quality</h4>
+                        <div class="svc-chips" id="svcQualities"></div>
+
+                        <h4 class="svc-label">Quantity</h4>
+                        <div class="svc-qty">
+                            <button type="button" id="svcQtyMinus" aria-label="Decrease quantity">−</button>
+                            <span id="svcQty" aria-live="polite">1</span>
+                            <button type="button" id="svcQtyPlus" aria-label="Increase quantity">+</button>
                         </div>
+
+                        <!-- Design add-on -->
+                        <div class="svc-design" id="svcDesign">
+                            <div class="svc-design__top">
+                                <div class="svc-design__text">
+                                    <strong>Need a Design?</strong>
+                                    <small>Optional · our designers create it for you</small>
+                                </div>
+                                <div class="svc-design__price">
+                                    <s id="svcDesignMrp">₹249</s>
+                                    <b id="svcDesignPrice">₹99</b>
+                                    <span class="svc-off" id="svcDesignOff">60% OFF</span>
+                                </div>
+                            </div>
+
+                            <div class="svc-toggle" role="radiogroup" aria-label="Design option">
+                                <button type="button" class="svc-toggle__btn is-active" data-design="no" role="radio" aria-checked="true">I have my design</button>
+                                <button type="button" class="svc-toggle__btn" data-design="yes" role="radio" aria-checked="false">Design it for me</button>
+                            </div>
+
+                            <div class="svc-design__count" id="svcDesignCount" hidden>
+                                <div class="svc-design__count-text">
+                                    <strong>How many designs?</strong>
+                                    <small id="svcDesignBreak">1st design ₹99 · each extra +₹50 · max ₹500</small>
+                                </div>
+                                <div class="svc-qty svc-qty--sm">
+                                    <button type="button" id="svcDesMinus" aria-label="Fewer designs">−</button>
+                                    <span id="svcDesQty" aria-live="polite">1</span>
+                                    <button type="button" id="svcDesPlus" aria-label="More designs">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===== 2. ENQUIRY: contact for price ===== -->
+                    <div class="svc-mode" id="svcModeEnquiry" hidden>
+                        <div class="svc-offer" id="svcOffer">
+                            <span class="svc-offer__tag">Best price</span>
+                            <strong class="svc-offer__price" id="svcOfferPrice">₹399</strong>
+                            <p class="svc-offer__text" id="svcOfferText"></p>
+                        </div>
+                        <div class="svc-notice">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg>
+                            <p>For <strong>customised prices</strong>, please contact our team or send us a message. They will share the details and the best price.</p>
+                        </div>
+                    </div>
+
+                    <!-- ===== 3. HELP REQUEST: bill boards / shop boards ===== -->
+                    <div class="svc-mode" id="svcModeHelp" hidden>
+                        <h4 class="svc-label">Lighting</h4>
+                        <div class="svc-chips" data-help="lighting">
+                            <button type="button" class="svc-chip" data-value="With lighting">💡 With lighting</button>
+                            <button type="button" class="svc-chip" data-value="Without lighting">Without lighting</button>
+                            <button type="button" class="svc-chip" data-value="Not sure">Not sure</button>
+                        </div>
+
+                        <h4 class="svc-label">Fixing / Installation</h4>
+                        <div class="svc-chips" data-help="fixing">
+                            <button type="button" class="svc-chip" data-value="Yes, need fixing">🔧 Yes, need fixing</button>
+                            <button type="button" class="svc-chip" data-value="No, only the board">No, only the board</button>
+                        </div>
+
+                        <div class="svc-notice svc-notice--green">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 10.4 3.2 1.9-.8 1.3L11 13V7h2z"/></svg>
+                            <p><strong>Our team will contact you within 30 minutes</strong> (based on availability) and help you with the size, design and price.</p>
+                        </div>
+                    </div>
+
+                    <!-- shared by enquiry + help -->
+                    <div class="svc-contact-form" id="svcContactForm" hidden>
+                        <h4 class="svc-label">Your details <span>(optional)</span></h4>
+                        <input class="svc-input" id="svcName" type="text" autocomplete="name" placeholder="Your name" />
+                        <textarea class="svc-input" id="svcNotes" rows="3" placeholder="Anything else? e.g. size, location, quantity"></textarea>
                     </div>
                 </div>
 
                 <div class="svc-footer">
                     <div class="svc-total">
                         <small id="svcSummary">2×3 in · Normal Flex · 1 pc</small>
-                        <strong id="svcTotal">₹250</strong>
+                        <strong id="svcTotal">₹99</strong>
+                        <span id="svcTotalNote"></span>
                     </div>
                     <a class="svc-cta" id="svcCta" href="#" target="_blank" rel="noopener">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                             <path fill="currentColor"
-                                d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.300 1.200-1.8 1.300-.5 0-1 .3-3.300-.7-2.800-1.100-4.600-4-4.700-4.200-.1-.2-1.100-1.500-1.100-2.800s.7-2 1-2.300c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.400 1.800 2.200 1.200 1.100 2.200 1.400 2.500 1.600.3.1.5.1.7-.1l.9-1.100c.2-.3.4-.2.7-.1l1.900.9c.3.1.5.2.5.3.1.2.1.7-.1 1.200z" />
+                                d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .3-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z" />
                         </svg>
-                        Order on WhatsApp
+                        <span id="svcCtaText">Order on WhatsApp</span>
                     </a>
                 </div>
             </div>
 
-            <!-- RIGHT: images -->
+            <!-- RIGHT: images (from the Src folder) -->
             <div class="svc-media">
                 <div class="svc-media__main">
-                    <img id="svcImg" src="" alt="" />
+                    <img id="svcImg" src="" alt="" hidden />
+                    <div class="svc-media__empty" id="svcImgEmpty">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H5V5h14zm-5.1-6.6-2.9 3.7-2-2.4L6 17h12z"/></svg>
+                        <span>Images coming soon</span>
+                    </div>
                     <button class="svc-nav svc-nav--prev" type="button" id="svcPrev" aria-label="Previous image">
                         <svg viewBox="0 0 24 24">
-                            <path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4"
-                                stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
                         </svg>
                     </button>
                     <button class="svc-nav svc-nav--next" type="button" id="svcNext" aria-label="Next image">
                         <svg viewBox="0 0 24 24">
-                            <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4"
-                                stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
                         </svg>
                     </button>
                 </div>
