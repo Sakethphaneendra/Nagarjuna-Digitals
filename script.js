@@ -794,6 +794,11 @@ window.addEventListener("resize", () => {
     const card = e.target.closest("[data-svc]");
     if (card) openService(card.dataset.svc);
   });
+  // Buttons anywhere on the page: data-svc-open="flex" opens that service's popup
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-svc-open]");
+    if (btn) openService(btn.dataset.svcOpen);
+  });
 
   el.sizes.addEventListener("click", (e) => {
     const b = e.target.closest("[data-size]");
@@ -1024,5 +1029,58 @@ window.addEventListener("resize", () => {
   // only animate while the section is on screen
   if ("IntersectionObserver" in window) {
     new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; }).observe(viewport);
+  }
+})();
+
+// =========================================================
+// HEADER + HERO + TRUST
+// =========================================================
+(function () {
+  const header = document.querySelector(".site-header");
+  const nav = document.getElementById("siteNav");
+  const toggle = document.getElementById("navToggle");
+  if (!header || !nav || !toggle) return;
+
+  // shadow under the header once the page scrolls
+  const onScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 8);
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  // mobile menu
+  const setMenu = (open) => {
+    nav.classList.toggle("is-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  };
+  toggle.addEventListener("click", () => setMenu(!nav.classList.contains("is-open")));
+  nav.addEventListener("click", (e) => { if (e.target.closest("a, button")) setMenu(false); });
+  document.addEventListener("click", (e) => { if (!header.contains(e.target)) setMenu(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
+
+  // highlight the nav link of the section on screen
+  const links = [...nav.querySelectorAll('a[href^="#"]')];
+  const targets = links.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        const id = "#" + en.target.id;
+        links.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === id));
+      });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    targets.forEach((t) => io.observe(t));
+  }
+
+  // trust checks tick in when the card comes into view
+  const trust = document.querySelector(".trust");
+  if (trust) {
+    if ("IntersectionObserver" in window) {
+      const io2 = new IntersectionObserver((entries, obs) => {
+        if (entries[0].isIntersecting) { trust.classList.add("is-visible"); obs.disconnect(); }
+      }, { threshold: 0.3 });
+      io2.observe(trust);
+    } else {
+      trust.classList.add("is-visible");
+    }
   }
 })();
