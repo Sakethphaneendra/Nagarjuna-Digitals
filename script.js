@@ -262,12 +262,19 @@ window.addEventListener("resize", () => {
     Array.from({ length: IMAGE_COUNT }, (_, i) => `${IMAGE_FOLDER}/${file}_Image_${i + 1}.jpeg`);
 
   // ---------- Services ----------
+  // Card look:
+  //   image:  a photo from Src for the card (otherwise a built-in drawing is used)
+  //   layout: "CenterDesign" → big image on top, pill bottom-left, title next to the pill
+  //           "RightDesign"  → image on the right, title above the pill on the left
+  //           (leave it out for the standard small card: icon left, text right)
+  //   tone:   card colour: blue, peach, lav, orange, pink, mint, yellow
   // type: "order"   → sizes, quality, quantity, design and price
   //       "enquiry" → no price list; "contact us for the best price" + WhatsApp enquiry
   //       "help"    → lighting / fixing questions + WhatsApp help request (call back in 30 min)
   const services = [
     {
       id: "flex", file: "Flex_Printing", name: "Flex Printing", featured: true, tone: "blue",
+      image: "Src/flex_serviceImage.png",
       type: "order", pill: "Starts at just ₹99",
       desc: "High-resolution flex printing for shop fronts, events and promotions. Vibrant colours that stay bright outdoors.",
       qualities: [
@@ -287,7 +294,8 @@ window.addEventListener("resize", () => {
       desc: "Large-format hoardings and bill boards that get your brand noticed from a distance. Tell us what you need and our team will guide you."
     },
     {
-      id: "banner", file: "Outdoor_Banners", name: "Outdoor Banners", tone: "lav",
+      id: "banner", file: "Outdoor_Banners", name: "Banners", tone: "yellow",
+      layout: "CenterDesign", image: "Src/OutdoorBanner_Service.webp",
       type: "order", pill: "Starts at just ₹99",
       desc: "Weather-resistant outdoor banners with eyelets, ready to hang for sales, openings and events."
     },
@@ -309,7 +317,8 @@ window.addEventListener("resize", () => {
       offer: { price: "₹399", text: "Roll-up standee 6×3 ft · includes flex + stand · 1 day rent" }
     },
     {
-      id: "poster", file: "Posters", name: "Posters", tone: "peach",
+      id: "poster", file: "Posters", name: "Posters", tone: "yellow",
+      layout: "RightDesign",
       type: "order", pill: "Starts at just ₹50",
       desc: "Bright, crisp posters for promotions, offers, events and décor.",
       custom: false,
@@ -343,22 +352,22 @@ window.addEventListener("resize", () => {
 
   // ---------- Card illustrations ----------
   const ART = {
-    flex: `<svg viewBox="0 0 220 150" fill="none">
-      <defs><clipPath id="ndSheet"><path d="M34 58h132l42 86H70z"/></clipPath></defs>
-      <rect x="14" y="14" width="168" height="48" rx="14" fill="#111827"/>
-      <rect x="26" y="24" width="120" height="10" rx="5" fill="#374151"/>
-      <circle cx="162" cy="30" r="6" fill="#22c55e"/>
-      <rect x="22" y="52" width="152" height="10" rx="5" fill="#4b5563"/>
-      <path d="M34 58h132l42 86H70z" fill="#fff"/>
-      <g clip-path="url(#ndSheet)">
-        <path d="M40 58h26l60 90H96z" fill="#7c3aed"/>
-        <path d="M66 58h24l62 90h-26z" fill="#ec4899"/>
-        <path d="M90 58h24l64 90h-26z" fill="#f97316"/>
-        <path d="M114 58h22l62 90h-24z" fill="#facc15"/>
-        <path d="M136 58h30l40 90h-8z" fill="#a855f7"/>
-      </g>
-      <path d="M34 58h132l42 86H70z" stroke="#e5e7eb" stroke-width="1.5"/>
-    </svg>`,
+    // flex: `<svg viewBox="0 0 220 150" fill="none">
+    //   <defs><clipPath id="ndSheet"><path d="M34 58h132l42 86H70z"/></clipPath></defs>
+    //   <rect x="14" y="14" width="168" height="48" rx="14" fill="#111827"/>
+    //   <rect x="26" y="24" width="120" height="10" rx="5" fill="#374151"/>
+    //   <circle cx="162" cy="30" r="6" fill="#22c55e"/>
+    //   <rect x="22" y="52" width="152" height="10" rx="5" fill="#4b5563"/>
+    //   <path d="M34 58h132l42 86H70z" fill="#fff"/>
+    //   <g clip-path="url(#ndSheet)">
+    //     <path d="M40 58h26l60 90H96z" fill="#7c3aed"/>
+    //     <path d="M66 58h24l62 90h-26z" fill="#ec4899"/>
+    //     <path d="M90 58h24l64 90h-26z" fill="#f97316"/>
+    //     <path d="M114 58h22l62 90h-24z" fill="#facc15"/>
+    //     <path d="M136 58h30l40 90h-8z" fill="#a855f7"/>
+    //   </g>
+    //   <path d="M34 58h132l42 86H70z" stroke="#e5e7eb" stroke-width="1.5"/>
+    // </svg>`,
     billboard: `<svg viewBox="0 0 80 80" fill="none">
       <rect x="37" y="46" width="6" height="26" fill="#374151"/>
       <rect x="26" y="70" width="28" height="5" rx="2.5" fill="#374151"/>
@@ -367,14 +376,6 @@ window.addEventListener("resize", () => {
       <path d="M10 46 70 16v30z" fill="#f97316"/>
       <rect x="16" y="22" width="26" height="4" rx="2" fill="#fff" opacity=".85"/>
       <rect x="16" y="29" width="18" height="3" rx="1.5" fill="#fff" opacity=".6"/>
-    </svg>`,
-    banner: `<svg viewBox="0 0 80 80" fill="none">
-      <path d="M4 12 15 22M76 12 65 22M4 70l11-10M76 70 65 60" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/>
-      <rect x="13" y="20" width="54" height="42" rx="3" fill="#c2410c"/>
-      <rect x="16" y="23" width="48" height="36" rx="2" fill="#fed7aa"/>
-      <path d="M16 59 40 38l24 21z" fill="#fdba74"/>
-      <circle cx="16" cy="23" r="2.2" fill="#7c2d12"/><circle cx="64" cy="23" r="2.2" fill="#7c2d12"/>
-      <circle cx="16" cy="59" r="2.2" fill="#7c2d12"/><circle cx="64" cy="59" r="2.2" fill="#7c2d12"/>
     </svg>`,
     cards: `<svg viewBox="0 0 80 80" fill="none">
       <rect x="10" y="34" width="52" height="32" rx="4" fill="#d1d5db" transform="rotate(-14 36 50)"/>
@@ -427,18 +428,32 @@ window.addEventListener("resize", () => {
     </svg>`
   };
 
-  const CHEVRON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const ARROW = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+  // "Starts at just ₹99" → small lead text + big price
+  const pillText = (t) => {
+    const m = t.match(/^(.*?)\s*(₹[\d,]+)(.*)$/);
+    return m
+      ? `<span class="svc-card__pill-lead">${m[1]}</span><b>${m[2]}</b>${m[3]}`
+      : `<span class="svc-card__pill-lead">${t}</span>`;
+  };
+  const cardArt = (s) => (s.image ? `<img src="${s.image}" alt="" loading="lazy">` : ART[s.id] || "");
 
   // ---------- Render cards ----------
   const grid = document.getElementById("servicesGrid");
   grid.innerHTML = services
     .map(
       (s) => `
-      <button type="button" class="svc-card svc-card--${s.tone}${s.featured ? " svc-card--featured" : ""}" data-svc="${s.id}" aria-haspopup="dialog">
-        <span class="svc-card__art" aria-hidden="true">${ART[s.id] || ""}</span>
-        <span class="svc-card__body">
-          <span class="svc-card__title">${s.name}${s.sub ? `<small>${s.sub}</small>` : ""}</span>
-          <span class="svc-card__pill">${s.pill} ${CHEVRON}</span>
+      <button type="button" class="svc-card svc-card--${s.tone}${s.featured ? " svc-card--featured" : ""}${s.layout ? " " + s.layout : ""}" data-svc="${s.id}" aria-haspopup="dialog">
+        <span class="svc-card__inner">
+          <span class="svc-card__art" aria-hidden="true">${cardArt(s)}</span>
+          <span class="svc-card__body">
+            <span class="svc-card__title">${s.name.trim()}${s.sub ? `<small>${s.sub}</small>` : ""}</span>
+            <span class="svc-card__pill">
+              <span class="svc-card__pill-text">${pillText(s.pill)}</span>
+              <span class="svc-card__pill-arrow">${ARROW}</span>
+            </span>
+          </span>
         </span>
       </button>`
     )
@@ -836,4 +851,178 @@ window.addEventListener("resize", () => {
     if (e.key === "ArrowRight" && !typing) browse(state.img + 1);
     if (e.key === "ArrowLeft" && !typing) browse(state.img - 1);
   });
+})();
+
+// =========================================================
+// OUR WORK  (photo strip: auto-scrolls right → left, drag / swipe / arrows)
+// =========================================================
+(function () {
+  const viewport = document.getElementById("workViewport");
+  const track = document.getElementById("workTrack");
+  if (!viewport || !track) return;
+
+  // Photos: Src/ProofOfWork1.webp, Src/ProofOfWork2.webp, ...
+  // Add a caption by filling in `title` (leave it "" for no caption).
+  const WORK = [
+    { src: "Src/ProofOfWork1.webp", title: "" },
+    { src: "Src/ProofOfWork2.webp", title: "" },
+    { src: "Src/ProofOfWork3.webp", title: "" },
+    { src: "Src/ProofOfWork4.webp", title: "" },
+    { src: "Src/ProofOfWork5.webp", title: "" },
+    { src: "Src/ProofOfWork6.webp", title: "" },
+    { src: "Src/ProofOfWork7.webp", title: "" },
+    { src: "Src/ProofOfWork8.webp", title: "" }
+  ];
+
+  const SPEED = 40;          // auto-scroll speed in pixels per second
+  const RESUME_AFTER = 2500; // ms to wait after the customer drags / swipes
+
+  // colourful placeholders (shown until the photo exists)
+  const PLACEHOLDERS = [
+    "linear-gradient(135deg,#1a73e8,#6366f1)",
+    "linear-gradient(135deg,#ec4899,#f97316)",
+    "linear-gradient(135deg,#06b6d4,#3b82f6)",
+    "linear-gradient(135deg,#f59e0b,#ef4444)",
+    "linear-gradient(135deg,#8b5cf6,#ec4899)",
+    "linear-gradient(135deg,#10b981,#06b6d4)"
+  ];
+  const DOTS = ["#06b6d4", "#ec4899", "#facc15", "#1a73e8"];
+  const PHOTO_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H5V5h14zm-5.1-6.6-2.9 3.7-2-2.4L6 17h12z"/></svg>`;
+
+  const file = (src) => src.split("/").pop();
+  const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // Render the set twice so the strip can loop forever
+  const itemHTML = (w, i, clone) => `
+    <figure class="work__item" style="--ph:${PLACEHOLDERS[i % PLACEHOLDERS.length]};--dot:${DOTS[i % DOTS.length]}"${clone ? ' aria-hidden="true"' : ""} data-file="${file(w.src)}">
+      <img src="${w.src}" alt="${w.title ? esc(w.title) : `Nagarjuna Digitals work sample ${i + 1}`}" loading="lazy" draggable="false">
+      ${w.title ? `<figcaption><i></i>${esc(w.title)}</figcaption>` : ""}
+    </figure>`;
+  track.innerHTML =
+    WORK.map((w, i) => itemHTML(w, i, false)).join("") +
+    WORK.map((w, i) => itemHTML(w, i, true)).join("");
+
+  // Missing photo → nice placeholder with the file name to upload
+  track.querySelectorAll(".work__item img").forEach((img) => {
+    img.addEventListener("error", () => {
+      const fig = img.parentElement;
+      fig.classList.add("work__item--empty");
+      img.remove();
+      fig.insertAdjacentHTML("afterbegin", `${PHOTO_ICON}<span>Photo coming soon<small>${fig.dataset.file}</small></span>`);
+    }, { once: true });
+  });
+
+  // ---------- motion ----------
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const playBtn = document.getElementById("workPlay");
+  let pos = 0;              // our scroll position (float)
+  let lastSet = 0;          // last value we wrote to scrollLeft
+  let lastT = null;
+  let paused = reduceMotion; // paused with the button
+  let hovering = false;
+  let visible = true;
+  let resumeAt = 0;
+  let anim = null;          // arrow-button animation
+  let drag = null;
+
+  const items = () => track.children;
+  const period = () => items()[WORK.length].offsetLeft - items()[0].offsetLeft; // width of one set
+  const step = () => items()[1].offsetLeft - items()[0].offsetLeft;            // one card + gap
+
+  function wrap() {
+    const p = period();
+    if (p <= 0) return;
+    while (pos >= p) pos -= p;
+    while (pos < 0) pos += p;
+  }
+
+  function apply() {
+    viewport.scrollLeft = pos;
+    lastSet = viewport.scrollLeft;
+  }
+
+  function tick(t) {
+    const dt = lastT == null ? 0 : Math.min((t - lastT) / 1000, 0.05);
+    lastT = t;
+
+    // customer scrolled with touch / trackpad → follow them, then resume later
+    if (!drag && !anim && Math.abs(viewport.scrollLeft - lastSet) > 1.5) {
+      pos = viewport.scrollLeft;
+      resumeAt = performance.now() + RESUME_AFTER;
+    }
+
+    if (anim) {
+      const k = Math.min((t - anim.start) / anim.dur, 1);
+      const ease = 1 - Math.pow(1 - k, 3);
+      pos = anim.from + (anim.to - anim.from) * ease;
+      if (k === 1) { anim = null; wrap(); }
+      apply();
+    } else if (!drag && !paused && !hovering && visible && performance.now() > resumeAt) {
+      pos += SPEED * dt;
+      wrap();
+      apply();
+    } else if (!drag) {
+      wrap();
+      if (Math.abs(viewport.scrollLeft - pos) > 1.5) apply();
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  function nudge(dir) {
+    const s = step();
+    if (dir < 0 && pos < s) pos += period();
+    anim = { from: pos, to: pos + dir * s, start: performance.now(), dur: 500 };
+    resumeAt = performance.now() + RESUME_AFTER;
+  }
+
+  document.getElementById("workPrev").addEventListener("click", () => nudge(-1));
+  document.getElementById("workNext").addEventListener("click", () => nudge(1));
+
+  function setPaused(p) {
+    paused = p;
+    playBtn.setAttribute("aria-pressed", String(p));
+    playBtn.setAttribute("aria-label", p ? "Play scrolling" : "Pause scrolling");
+  }
+  setPaused(paused);
+  playBtn.addEventListener("click", () => setPaused(!paused));
+
+  // pause while the mouse is over the photos (desktop)
+  viewport.addEventListener("mouseenter", () => (hovering = true));
+  viewport.addEventListener("mouseleave", () => (hovering = false));
+
+  // keyboard: ← → when the strip is focused
+  viewport.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); nudge(1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); nudge(-1); }
+  });
+
+  // mouse drag (touch uses the browser's own swipe scrolling)
+  viewport.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    anim = null;
+    drag = { x: e.clientX, start: pos, moved: false };
+    viewport.setPointerCapture(e.pointerId);
+  });
+  viewport.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 4) { drag.moved = true; viewport.classList.add("is-dragging"); }
+    pos = drag.start - dx;
+    wrap();
+    apply();
+  });
+  const endDrag = () => {
+    if (!drag) return;
+    drag = null;
+    viewport.classList.remove("is-dragging");
+    resumeAt = performance.now() + RESUME_AFTER;
+  };
+  viewport.addEventListener("pointerup", endDrag);
+  viewport.addEventListener("pointercancel", endDrag);
+
+  // only animate while the section is on screen
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; }).observe(viewport);
+  }
 })();
