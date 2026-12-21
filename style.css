@@ -1,0 +1,511 @@
+
+/* =========================================
+   TESTIMONIALS SECTION
+========================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #ffffff;
+  --card: #f3f4f6;
+  --text: #111827;
+  --muted: #374151;
+  --star: #fbbc04;
+  --star-off: #d1d5db;
+  --verified: #1a73e8;
+
+  --card-w: 460px;
+  --card-h: 190px;
+  --gap: 24px;
+  --speed: 6s;
+}
+
+body {
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI",
+    Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.summary__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  font-size: 14px;
+  font-weight: 400;
+  color: #6b7280;
+  letter-spacing: -0.01em;
+}
+
+.summary__total {
+  color: #4b5563;
+}
+
+.summary__total strong {
+  color: #111827;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.summary__separator {
+  width: 4px;
+  height: 4px;
+  background: #c4c7cc;
+  border-radius: 50%;
+}
+
+.summary__business {
+  color: #111827;
+  font-weight: 600;
+}
+
+.summary__location {
+  color: #6b7280;
+  font-weight: 400;
+  margin-left: 3px;
+}
+
+@media (max-width: 640px) {
+  .summary__count {
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .summary__total strong {
+    font-size: 14px;
+  }
+}
+
+/* =========================================
+   SECTION
+========================================= */
+
+.testimonials {
+  width: 100%;
+
+  min-height: 420px;
+  max-height: 650px;
+
+  padding: 35px 0;
+  
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* =========================================
+   HEADER
+========================================= */
+
+.testimonials__head {
+  width: 100%;
+  text-align: center;
+  padding: 0 20px;
+  margin-bottom: 24px;
+  flex-shrink: 0;
+}
+
+.testimonials__eyebrow {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--verified);
+  margin-bottom: 8px;
+}
+
+.testimonials__head h2 {
+  font-size: clamp(26px, 4vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 14px;
+}
+
+.testimonials__summary {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.summary__score {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.summary__stars {
+  display: inline-flex;
+  gap: 2px;
+}
+
+/* =========================================
+   MARQUEE ROWS
+========================================= */
+
+.marquee {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding: 8px 0;
+  flex-shrink: 0;
+
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 8%,
+    #000 92%,
+    transparent 100%
+  );
+
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 8%,
+    #000 92%,
+    transparent 100%
+  );
+}
+
+.marquee__track {
+  display: flex;
+  align-items: stretch;
+  gap: var(--gap);
+  width: max-content;
+
+  animation: scroll-left var(--speed) linear infinite;
+  will-change: transform;
+}
+
+.marquee[data-direction="right"] .marquee__track {
+  animation-name: scroll-right;
+}
+
+.marquee:hover .marquee__track {
+  animation-play-state: paused;
+}
+
+/* Seamless infinite scrolling */
+
+@keyframes scroll-left {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(calc(-50% - var(--gap) / 2));
+  }
+}
+
+@keyframes scroll-right {
+  from {
+    transform: translateX(calc(-50% - var(--gap) / 2));
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* =========================================
+   REVIEW CARDS
+========================================= */
+
+.review {
+  flex: 0 0 var(--card-w);
+
+  width: var(--card-w);
+  height: var(--card-h);
+  min-height: var(--card-h);
+  max-height: var(--card-h);
+
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+
+  background: var(--card);
+  border-radius: 22px;
+
+  padding: 24px;
+
+  overflow: hidden;
+
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    background 0.3s ease;
+}
+
+.review:hover {
+  transform: translateY(-4px);
+  background: #eef0f3;
+
+  box-shadow: 0 12px 28px rgba(17, 24, 39, 0.08);
+}
+
+/* =========================================
+   AVATAR
+========================================= */
+
+.review__avatar {
+  position: relative;
+
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+
+  border-radius: 50%;
+
+  display: grid;
+  place-items: center;
+
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.review__google {
+  position: absolute;
+
+  right: -6px;
+  bottom: -6px;
+
+  width: 24px;
+  height: 24px;
+
+  border-radius: 50%;
+  background: #fff;
+
+  display: grid;
+  place-items: center;
+
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.review__google svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* =========================================
+   REVIEW CONTENT
+========================================= */
+
+.review__body {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.review__name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.review__name svg {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.review__stars {
+  display: flex;
+  gap: 4px;
+  margin: 10px 0 12px;
+}
+
+.star {
+  width: 20px;
+  height: 20px;
+  fill: var(--star);
+  flex-shrink: 0;
+}
+
+.star--off {
+  fill: var(--star-off);
+}
+
+.summary__stars .star {
+  width: 18px;
+  height: 18px;
+}
+
+/* Fixed text height */
+
+.review__text {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--muted);
+
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+
+  overflow: hidden;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 1024px) {
+  :root {
+    --card-w: 400px;
+    --card-h: 185px;
+    --gap: 20px;
+    --speed: 55s;
+  }
+
+  .testimonials {
+    height: 55vh;
+    min-height: 420px;
+  }
+
+  .review {
+    padding: 22px;
+  }
+
+  .review__text {
+    font-size: 14.5px;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 640px) {
+  :root {
+    --card-w: 300px;
+    --card-h: 175px;
+    --gap: 14px;
+    --speed: 45s;
+  }
+
+  .testimonials {
+    width: 100%;
+    height: 55vh;
+    min-height: 400px;
+    max-height: 520px;
+
+    padding: 25px 0;
+  }
+
+  .testimonials__head {
+    padding: 0 16px;
+    margin-bottom: 20px;
+  }
+
+  .testimonials__eyebrow {
+    font-size: 11px;
+  }
+
+  .testimonials__head h2 {
+    font-size: 26px;
+  }
+
+  .testimonials__summary {
+    font-size: 13px;
+    gap: 6px;
+  }
+
+  .summary__score {
+    font-size: 18px;
+  }
+
+  .review {
+    width: var(--card-w);
+    height: var(--card-h);
+    min-height: var(--card-h);
+    max-height: var(--card-h);
+
+    padding: 20px;
+    gap: 14px;
+    border-radius: 18px;
+  }
+
+  .review__avatar {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    font-size: 19px;
+  }
+
+  .review__google {
+    width: 21px;
+    height: 21px;
+  }
+
+  .review__name {
+    font-size: 15.5px;
+  }
+
+  .review__name svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .review__stars {
+    margin: 8px 0 10px;
+  }
+
+  .star {
+    width: 17px;
+    height: 17px;
+  }
+
+  .review__text {
+    font-size: 14px;
+    line-height: 1.5;
+
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    overflow-x: auto;
+
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .marquee__track {
+    animation: none;
+    padding: 0 20px;
+  }
+
+  .review:hover {
+    transform: none;
+  }
+}
+
+/* =========================================
+   TESTIMONIALS COMPLETED
+========================================= */
