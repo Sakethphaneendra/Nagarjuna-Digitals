@@ -132,3 +132,90 @@ window.addEventListener("resize", () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(init, 250);
 });
+
+
+
+
+
+
+//  Sticky Pill
+
+
+// =========================================================
+// STICKY PILL  (Get Directions + Call panels)
+// =========================================================
+(function () {
+  const overlay = document.getElementById("spOverlay");
+  const triggers = document.querySelectorAll("[data-open]");
+  let activePanel = null;
+  let lastFocus = null;
+
+  function openPanel(id) {
+    if (activePanel) closePanel(false);
+    const panel = document.getElementById(id);
+
+    // Load the map only the first time it is opened (keeps the page fast)
+    const iframe = panel.querySelector("iframe[data-src]");
+    if (iframe && !iframe.getAttribute("src")) iframe.src = iframe.dataset.src;
+
+    lastFocus = document.activeElement;
+    panel.classList.add("is-open");
+    panel.setAttribute("aria-hidden", "false");
+    overlay.classList.add("is-open");
+    triggers.forEach((b) => b.setAttribute("aria-expanded", String(b.dataset.open === id)));
+    activePanel = panel;
+
+    setTimeout(() => panel.querySelector(".sp-close").focus(), 50);
+  }
+
+  function closePanel(restoreFocus = true) {
+    if (!activePanel) return;
+    activePanel.classList.remove("is-open");
+    activePanel.setAttribute("aria-hidden", "true");
+    overlay.classList.remove("is-open");
+    triggers.forEach((b) => b.setAttribute("aria-expanded", "false"));
+    activePanel = null;
+    if (restoreFocus && lastFocus) lastFocus.focus();
+  }
+
+  // Pill buttons toggle their panel
+  triggers.forEach((btn) =>
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.open;
+      activePanel && activePanel.id === id ? closePanel() : openPanel(id);
+    })
+  );
+
+  // Close: X button, overlay click, Escape key
+  document.querySelectorAll(".sp-close").forEach((b) => b.addEventListener("click", () => closePanel()));
+  overlay.addEventListener("click", () => closePanel());
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closePanel();
+  });
+})();
+
+// ---------- Contact picker: switch between Mahesh and Office ----------
+(function () {
+  const options = document.querySelectorAll(".sp-contact");
+  const numberEl = document.getElementById("spPhoneNumber");
+  const callBtn = document.getElementById("spCallBtn");
+  const callText = document.getElementById("spCallText");
+
+  options.forEach((opt) =>
+    opt.addEventListener("click", () => {
+      options.forEach((o) => {
+        o.classList.toggle("is-active", o === opt);
+        o.setAttribute("aria-checked", String(o === opt));
+      });
+
+      numberEl.textContent = opt.dataset.display;
+      callBtn.href = "tel:" + opt.dataset.tel;
+      callText.textContent = "Call " + opt.dataset.call;
+
+      // replay the small swap animation
+      numberEl.classList.remove("is-changing");
+      void numberEl.offsetWidth;
+      numberEl.classList.add("is-changing");
+    })
+  );
+})();
