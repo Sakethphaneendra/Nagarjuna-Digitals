@@ -244,8 +244,8 @@ window.matchMedia("(max-width: 640px)").addEventListener("change", init);
   // ---------- Default settings for "order" services ----------
   // A service uses these unless it sets its own value (see Posters / Vinyl below).
   const DEFAULTS = {
-    unit: "in",              // shown as "2×3 in"
-    unitLabel: "Inches",     // shown on the size buttons
+    unit: "ft",              // shown as "2×3 ft"
+    unitLabel: "Feets",     // shown on the size buttons
     sizes: [
       { w: 2, h: 3, prices: { normal: 99, star: 199 } },
       { w: 4, h: 3, prices: { normal: 180, star: 360 } },
@@ -353,7 +353,7 @@ window.matchMedia("(max-width: 640px)").addEventListener("change", init);
       type: "order", pill: "Starts at just ₹180",
       desc: "Vinyl prints and stickers for glass, walls, vehicles and products — custom cut to any shape.",
       qualityLabel: "Material",
-      qualities: [{ id: "vinyl", label: "Vinyl Sticker", tag: "₹30 / sq.in" }],
+      qualities: [{ id: "vinyl", label: "Vinyl Sticker", tag: "₹30 / sq.ft" }],
       // no prices here → price = width × height × ₹30  (2×3 = ₹180)
       sizes: [{ w: 2, h: 3 }, { w: 4, h: 3 }, { w: 6, h: 4 }]
     },
@@ -914,12 +914,18 @@ window.matchMedia("(max-width: 640px)").addEventListener("change", init);
   // Add a caption by filling in `title` (leave it "" for no caption).
   const PHOTOS = [
     { src: "Src/OurWork/ProofOfWork1.webp", title: "" },
-    { src: "Src/OurWork/ProofOfWork4.webp", title: "" },
-    { src: "Src/OurWork/ProofOfWork6.webp", title: "" }
+    { src: "Src/OurWork/ProofOfWork2.webp", title: "" },
+     { src: "Src/OurWork/ProofOfWork3.webp", title: "" },
+      { src: "Src/OurWork/ProofOfWork4.webp", title: "" },
+         { src: "Src/OurWork/ProofOfWork5.webp", title: "" },
+      { src: "Src/OurWork/ProofOfWork6.webp", title: "" },
+         { src: "Src/OurWork/ProofOfWork7.webp", title: "" },
+      { src: "Src/OurWork/ProofOfWork8.webp", title: "" },
+    { src: "Src/OurWork/ProofOfWork9.webp", title: "" }
   ];
   // repeat the photos so one set is always wider than the screen
   const WORK = [];
-  while (WORK.length < 8) WORK.push(...PHOTOS);
+  while (WORK.length < 9) WORK.push(...PHOTOS);
 
   const SPEED = 40;          // auto-scroll speed in pixels per second
   const RESUME_AFTER = 2500; // ms to wait after the customer drags / swipes
