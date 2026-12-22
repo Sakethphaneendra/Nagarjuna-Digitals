@@ -291,6 +291,7 @@ window.addEventListener("resize", () => {
     },
     {
       id: "billboard", file: "BillBoards", name: "Bill Boards", tone: "peach",
+      layout: "RightDesign", image: "Src/Services/BillBoards/BillBoards_Card.png",
       type: "help", pill: "Get free help", requestName: "Bill Board",
       desc: "Large-format hoardings and bill boards that get your brand noticed from a distance. Tell us what you need and our team will guide you."
     },
@@ -302,24 +303,27 @@ window.addEventListener("resize", () => {
     },
     {
       id: "cards", file: "VisitingCards", name: "Visiting Cards", tone: "pink",
+      layout: "RightDesign", image: "Src/Services/VisitingCards/VisitingCards_Card.png",
       type: "enquiry", pill: "Check Prices",
       desc: "Sharp, professional visiting cards that leave a lasting first impression.",
       offer: { price: "₹300", text: "per 100 visiting cards" }
     },
     {
-      id: "sunboard", file: "SunBoards", name: "Sun Boards", tone: "orange",
+      id: "sunboard", file: "SunBoards", name: "Sun Boards", tone: "lav",
+      layout: "RightDesign", image: "Src/Services/SunBoards/SunBoards_Card.png",
       type: "enquiry", pill: "Get best price",
       desc: "Rigid, lightweight sun boards for indoor signage, displays and name boards."
     },
     {
-      id: "standee", file: "Standees", name: "Standies", sub: "(Roll Up)", tone: "lav",
+      id: "standee", file: "Standees", name: "Standies", sub: "(Roll Up)", tone: "mint",
+      layout: "RightDesign", image: "Src/Services/Standees/Standees_Card.png",
       type: "enquiry", pill: "Check Prices",
       desc: "Portable roll-up standees for exhibitions, counters and shop entrances. Sets up in seconds.",
       offer: { price: "₹399", text: "Roll-up standee 6×3 ft · includes flex + stand · 1 day rent" }
     },
     {
       id: "poster", file: "Posters", name: "Posters", tone: "yellow",
-      layout: "RightDesign",
+      layout: "RightDesign", image: "Src/Services/Posters/Posters_Card.png",
       type: "order", pill: "Starts at just ₹50",
       desc: "Bright, crisp posters for promotions, offers, events and décor.",
       custom: false,
@@ -335,8 +339,9 @@ window.addEventListener("resize", () => {
       ]
     },
     {
-      id: "vinyl", file: "VinylPrinting", name: "Vinyl Printing", tone: "pink",
-      type: "order", pill: "Starts at just ₹180",   
+      id: "vinyl", file: "VinylPrinting", name: "Vinyl Printing", tone: "peach",
+      layout: "RightDesign", image: "Src/Services/VinylPrinting/VinylPrinting_Card.png",
+      type: "order", pill: "Starts at just ₹180",
       desc: "Vinyl prints and stickers for glass, walls, vehicles and products — custom cut to any shape.",
       qualityLabel: "Material",
       qualities: [{ id: "vinyl", label: "Vinyl Sticker", tag: "₹30 / sq.in" }],
@@ -344,7 +349,8 @@ window.addEventListener("resize", () => {
       sizes: [{ w: 2, h: 3 }, { w: 4, h: 3 }, { w: 6, h: 4 }]
     },
     {
-      id: "shopboard", file: "ShopBoards", name: "Shop Boards", tone: "mint",
+      id: "shopboard", file: "ShopBoards", name: "Shop Boards", tone: "lav",
+      layout: "RightDesign", image: "Src/Services/ShopBoards/ShopBoards_Card.png",
       type: "help", pill: "Get free help", requestName: "Shop Board",
       desc: "Eye-catching shop name boards — designed, printed and installed by our team. Tell us what you need and we'll guide you."
     }

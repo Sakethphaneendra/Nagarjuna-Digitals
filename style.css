@@ -1179,8 +1179,9 @@ body { padding-bottom: 96px; }
 .RightDesign .svc-card__art {
   grid-area: art;
   align-self: center;
-  width: clamp(96px, 34cqi, 170px);
-  height: clamp(110px, 40cqi, 170px);
+  width: clamp(110px, 44cqi, 200px);
+  height: clamp(120px, 46cqi, 200px);
+  margin: -10px -8px -10px 0;   /* let the picture use the card's corner space */
 }
 
 /* ---------- Narrow cards stack: image, title, pill ---------- */
@@ -1213,7 +1214,7 @@ body { padding-bottom: 96px; }
     grid-template-areas: "art" "title" "pill";
     gap: 12px;
   }
-  .RightDesign .svc-card__art { justify-self: center; width: 70%; height: 90px; }
+  .RightDesign .svc-card__art { justify-self: center; width: 80%; height: 118px; margin: -6px 0 -4px; }
 }
 
 /* Phone-size cards: smaller type, price on its own line in the pill */
