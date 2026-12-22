@@ -254,13 +254,13 @@ window.addEventListener("resize", () => {
     design: { mrp: 249, first: 99, extra: 50, max: 500 }
   };
 
-  // Popup images live in the Src folder, 4 per service, named  <file>ServiceImg1.webp ... 4.webp
-  //   e.g. Src/FlexPrintingServiceImg1.webp, Src/FlexPrintingServiceImg2.webp ...
+  // Popup images: each service has its own folder in Src/Services, 4 images each
+  //   e.g. Src/Services/FlexPrinting/FlexPrintingServiceImg1.webp ... 4.webp
   // Missing files are skipped automatically.
-  const IMAGE_FOLDER = "Src";
+  const IMAGE_FOLDER = "Src/Services";
   const IMAGE_COUNT = 4;
   const imagesFor = (file) =>
-    Array.from({ length: IMAGE_COUNT }, (_, i) => `${IMAGE_FOLDER}/${file}ServiceImg${i + 1}.webp`);
+    Array.from({ length: IMAGE_COUNT }, (_, i) => `${IMAGE_FOLDER}/${file}/${file}ServiceImg${i + 1}.webp`);
 
   // ---------- Services ----------
   // Card look:
@@ -275,7 +275,7 @@ window.addEventListener("resize", () => {
   const services = [
     {
       id: "flex", file: "FlexPrinting", name: "Flex Printing", featured: true, tone: "blue",
-      image: "Src/flex_serviceImage.png",
+      image: "Src/Services/FlexPrinting/flex_serviceImage.png",
       type: "order", pill: "Starts at just ₹99",
       desc: "High-resolution flex printing for shop fronts, events and promotions. Vibrant colours that stay bright outdoors.",
       qualities: [
@@ -296,7 +296,7 @@ window.addEventListener("resize", () => {
     },
     {
       id: "banner", file: "Banners", name: "Banners", tone: "yellow",
-      layout: "CenterDesign", image: "Src/OutdoorBanner_Service.webp",
+      layout: "CenterDesign", image: "Src/Services/Banners/OutdoorBanner_Service.webp",
       type: "order", pill: "Starts at just ₹99",
       desc: "Weather-resistant outdoor banners with eyelets, ready to hang for sales, openings and events."
     },
@@ -666,15 +666,28 @@ window.addEventListener("resize", () => {
     if (total == null) {
       setCta(null, "Order on WhatsApp");
     } else {
-      const msg =
-        `Hello Nagarjuna Digitals, I would like to order:\n` +
-        `Service: ${state.fullName}\n` +
-        `Size: ${sizeText}\n` +
-        `${cfg.qualityLabel}: ${quality.label}\n` +
-        `Quantity: ${state.qty}\n` +
-        `Printing: ${inr(print)}\n` +
-        (state.design ? `Design: Yes, ${state.designs} design(s) – ${inr(dCost)}\n` : `Design: I have my own design\n`) +
-        `Total: ${inr(total)}`;
+      const sizeShort = sizeText.replace(/\s*(in|ft|inches|feet)$/i, "");   // "2×3 in" → "2×3"
+      const printLine = state.qty > 1
+        ? `${sizeShort} Print Price: ${inr(price)} × ${state.qty} = ${inr(print)}`
+        : `${sizeShort} Print Price: ${inr(price)}`;
+      const designLines = state.design
+        ? `Design: Yes, needed (${state.designs} design${state.designs > 1 ? "s" : ""})\n` +
+          `Design Price Included: Yes (${inr(dCost)})`
+        : `Design: Not needed (I have my own design)\n` +
+          `Design Price Included: No`;
+      const msg = [
+        `Hello Nagarjuna Digitals, I would like to order:`,
+        ``,
+        `Service: ${state.fullName}`,
+        `Size: ${sizeText}`,
+        `${cfg.qualityLabel}: ${quality.label}`,
+        `Quantity: ${state.qty}`,
+        printLine,
+        ``,
+        designLines,
+        ``,
+        `*Estimated Total: ${inr(total)}*`
+      ].join("\n");
       setCta(msg, "Order on WhatsApp");
     }
   }
@@ -682,7 +695,8 @@ window.addEventListener("resize", () => {
   function contactLines() {
     const name = el.name.value.trim();
     const notes = el.notes.value.trim();
-    return (name ? `Name: ${name}\n` : "") + (notes ? `Details: ${notes}\n` : "");
+    const lines = (name ? `Name: ${name}\n` : "") + (notes ? `Details: ${notes}\n` : "");
+    return lines ? lines + "\n" : "";
   }
 
   function updateEnquiry() {
@@ -692,10 +706,10 @@ window.addEventListener("resize", () => {
     el.total.classList.toggle("is-text", !cfg.offer);
     el.totalNote.textContent = "Custom prices shared by our team";
     const msg =
-      `Hello Nagarjuna Digitals,\n` +
-      `Enquiry about the Service: ${state.fullName}\n` +
+      `Hello Nagarjuna Digitals,\n\n` +
+      `Enquiry about the Service: ${state.fullName}\n\n` +
       contactLines() +
-      `Please contact me.`;
+      `Please contact me with the details and prices.`;
     setCta(msg, "Send Enquiry");
   }
 
@@ -707,10 +721,10 @@ window.addEventListener("resize", () => {
     el.total.classList.add("is-text");
     el.totalNote.textContent = "Based on team availability";
     const msg =
-      `Hello Nagarjuna Digitals,\n` +
-      `I need a ${cfg.requestName}.\n` +
+      `Hello Nagarjuna Digitals,\n\n` +
+      `Help Request: ${cfg.requestName}\n\n` +
       `Lighting: ${state.help.lighting}\n` +
-      `Fixing / Installation: ${state.help.fixing}\n` +
+      `Fixing / Installation: ${state.help.fixing}\n\n` +
       contactLines() +
       `Please contact me and help me with this.`;
     setCta(msg, "Request Help");
@@ -870,17 +884,17 @@ window.addEventListener("resize", () => {
   const track = document.getElementById("workTrack");
   if (!viewport || !track) return;
 
-  // Photos: Src/ProofOfWork1.webp, Src/ProofOfWork2.webp, ...
+  // Photos: Src/OurWork/ProofOfWork1.webp, Src/OurWork/ProofOfWork2.webp, ...
   // Add a caption by filling in `title` (leave it "" for no caption).
   const WORK = [
-    { src: "Src/ProofOfWork1.webp", title: "" },
-    { src: "Src/ProofOfWork2.webp", title: "" },
-    { src: "Src/ProofOfWork3.webp", title: "" },
-    { src: "Src/ProofOfWork4.webp", title: "" },
-    { src: "Src/ProofOfWork5.webp", title: "" },
-    { src: "Src/ProofOfWork6.webp", title: "" },
-    { src: "Src/ProofOfWork7.webp", title: "" },
-    { src: "Src/ProofOfWork8.webp", title: "" }
+    { src: "Src/OurWork/ProofOfWork1.webp", title: "" },
+    { src: "Src/OurWork/ProofOfWork2.webp", title: "" },
+    { src: "Src/OurWork/ProofOfWork3.webp", title: "" },
+    { src: "Src/OurWork/ProofOfWork4.webp", title: "" },
+    { src: "Src/OurWork/ProofOfWork5.webp", title: "" },
+    { src: "Src/OurWork/ProofOfWork6.webp", title: "" },
+    { src: "Src/OurWork/ProofOfWork7.webp", title: "" },
+    { src: "Src/OurWork/ProofOfWork8.webp", title: "" }
   ];
 
   const SPEED = 40;          // auto-scroll speed in pixels per second
