@@ -1968,14 +1968,14 @@ body { padding-bottom: 96px; }
   width: 380px;
   height: 380px;
   border-radius: 50%;
-  filter: blur(70px);
-  opacity: 0.22;
+  opacity: 0.32;
+  will-change: transform;
   pointer-events: none;
   animation: work-float 14s ease-in-out infinite alternate;
 }
-.work__blob--c { background: var(--work-c); top: 60px; left: 8%; }
-.work__blob--m { background: var(--work-m); top: 140px; right: 6%; animation-delay: -5s; }
-.work__blob--y { background: var(--work-y); bottom: 60px; left: 38%; animation-delay: -9s; opacity: 0.3; }
+.work__blob--c { background: radial-gradient(circle, var(--work-c) 0, transparent 68%); top: 60px; left: 8%; }
+.work__blob--m { background: radial-gradient(circle, var(--work-m) 0, transparent 68%); top: 140px; right: 6%; animation-delay: -5s; }
+.work__blob--y { background: radial-gradient(circle, var(--work-y) 0, transparent 68%); bottom: 60px; left: 38%; animation-delay: -9s; opacity: 0.42; }
 
 @keyframes work-float {
   from { transform: translate(0, 0) scale(1); }
@@ -2322,9 +2322,7 @@ section[id], header[id] { scroll-margin-top: 84px; }
   top: 0;
   z-index: 900;
   padding: 10px 16px;
-  background: rgba(255, 255, 255, 0.82);
-  -webkit-backdrop-filter: saturate(160%) blur(14px);
-          backdrop-filter: saturate(160%) blur(14px);
+  background: rgba(255, 255, 255, 0.96);
   border-bottom: 1px solid rgba(17, 24, 39, 0.06);
   transition: box-shadow 0.3s ease;
 }
@@ -2471,11 +2469,10 @@ section[id], header[id] { scroll-margin-top: 84px; }
   position: absolute;
   z-index: -1;
   border-radius: 50%;
-  filter: blur(80px);
   pointer-events: none;
 }
-.hero__glow--blue   { width: 560px; height: 560px; right: -140px; top: -80px; background: rgba(59, 130, 246, 0.28); }
-.hero__glow--violet { width: 420px; height: 420px; left: -160px; bottom: -60px; background: rgba(139, 92, 246, 0.2); }
+.hero__glow--blue   { width: 760px; height: 760px; right: -260px; top: -200px; background: radial-gradient(circle, rgba(59, 130, 246, 0.3) 0, transparent 65%); }
+.hero__glow--violet { width: 600px; height: 600px; left: -260px; bottom: -160px; background: radial-gradient(circle, rgba(139, 92, 246, 0.22) 0, transparent 65%); }
 .hero__dots {
   position: absolute;
   z-index: -1;
@@ -2538,13 +2535,11 @@ section[id], header[id] { scroll-margin-top: 84px; }
   bottom: -8px;
   width: 64%;
   height: 16px;
+  transform-origin: left center;
+  transform: scaleX(0);
+  animation: hero-draw 0.9s 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
-.hero__swoosh path {
-  stroke-dasharray: 320;
-  stroke-dashoffset: 320;
-  animation: hero-draw 1s 0.4s ease-out forwards;
-}
-@keyframes hero-draw { to { stroke-dashoffset: 0; } }
+@keyframes hero-draw { to { transform: scaleX(1); } }
 
 .hero__lead {
   max-width: 470px;
@@ -2966,7 +2961,7 @@ section[id], header[id] { scroll-margin-top: 84px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .hero__machine, .hero__chip { animation: none; }
-  .hero__swoosh path { animation: none; stroke-dashoffset: 0; }
+  .hero__swoosh { animation: none; transform: none; }
 }
 
 /* =========================================================
@@ -3076,4 +3071,78 @@ section[id], header[id] { scroll-margin-top: 84px; }
 @media (max-width: 560px) {
   .site-footer__inner { grid-template-columns: 1fr; gap: 28px; padding: 40px 18px 28px; }
   .site-footer__bottom { flex-direction: column; align-items: center; text-align: center; padding-bottom: 100px; } /* room for sticky pill */
+}
+
+/* =========================================================
+   SKELETON LOADING
+   (shimmer uses transform only, so it stays smooth and cheap)
+   ========================================================= */
+@keyframes skel-shine { to { transform: translateX(100%); } }
+
+.skel-shimmer,
+.svc-skel,
+.svc-card__art.is-loading,
+.work__item.is-loading,
+.svc-media__main.is-loading {
+  position: relative;
+  overflow: hidden;
+}
+.skel-shimmer::after,
+.svc-skel::after,
+.svc-card__art.is-loading::after,
+.work__item.is-loading::after,
+.svc-media__main.is-loading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.65) 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: skel-shine 1.3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* images fade in once loaded */
+.svc-card__art img,
+.work__item img,
+.svc-media__main img { transition: opacity 0.35s ease; }
+.svc-card__art.is-loading img,
+.work__item.is-loading img { opacity: 0; }
+
+.svc-card__art.is-loading { border-radius: 18px; background: rgba(255, 255, 255, 0.45); }
+.svc-card--featured .svc-card__art.is-loading { aspect-ratio: 1; background: rgba(255, 255, 255, 0.12); }
+.work__item.is-loading { background: #e8ecf4; }
+.svc-media__main.is-loading .svc-media__empty { visibility: hidden; }
+
+/* placeholder cards shown before script.js builds the real ones */
+.svc-skel {
+  cursor: default;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px;
+  grid-template-areas: "line art" "pill art";
+  align-content: end;
+  gap: 14px 16px;
+  background: #f1f4fa;
+  border-color: #eef1f7;
+  box-shadow: none;
+  min-height: 255px;  /* same height as a real card, so nothing jumps */
+}
+.svc-skel:hover { transform: none; box-shadow: none; }
+.svc-skel span { display: block; border-radius: 12px; background: #e3e8f1; }
+.svc-skel__art  { grid-area: art; height: 130px; border-radius: 20px !important; align-self: center; }
+.svc-skel__line { grid-area: line; height: 26px; width: 70%; }
+.svc-skel__pill { grid-area: pill; height: 44px; width: 150px; border-radius: 999px !important; }
+.svc-skel.svc-card--featured { background: #dfe5f5; grid-template-columns: minmax(0, 1fr) 55%; }
+.svc-skel.svc-card--featured .svc-skel__art { height: 70%; min-height: 160px; }
+.svc-skel.svc-card--featured .svc-skel__line { height: 54px; }
+
+@media (max-width: 560px) {
+  .svc-skel { grid-template-columns: 1fr; grid-template-areas: "art" "line" "pill"; min-height: 230px; }
+  .svc-skel__art { height: 100px; }
+  .svc-skel__pill { width: 85%; height: 38px; }
+  .svc-skel.svc-card--featured { grid-template-columns: 1fr; min-height: 270px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skel-shimmer::after, .svc-skel::after, .svc-card__art.is-loading::after,
+  .work__item.is-loading::after, .svc-media__main.is-loading::after { animation: none; }
 }

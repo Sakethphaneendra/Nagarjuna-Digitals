@@ -4,7 +4,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="shortcut icon" href="/Src/Favicon.webp" type="image/x-icon">
 
     <!-- ================= SEO =================
          Before going live: replace every  https://YOUR-DOMAIN.com  in this file,
@@ -24,8 +23,8 @@
     <meta name="ICBM" content="16.9505542, 82.2366384">
 
     <!-- Icons -->
-    <link rel="icon" type="image/webp" href="Src/ND_Logo.webp">
-    <link rel="apple-touch-icon" href="Src/ND_Logo.webp">
+    <link rel="icon" type="image/png" sizes="48x48" href="Src/favicon-48.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="Src/apple-touch-icon.png">
 
     <!-- Open Graph (WhatsApp, Facebook, LinkedIn previews) -->
     <meta property="og:type" content="website">
@@ -116,8 +115,11 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-    <link rel="preload" as="image" href="Src/Services/FlexPrinting/flex_serviceImage.png" />
+    <!-- font loads without blocking the first paint -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" /></noscript>
+    <link rel="preload" as="image" href="Src/Services/FlexPrinting/flex_serviceImage.png" fetchpriority="high" />
     <link rel="stylesheet" href="style.css" />
 </head>
 
@@ -128,7 +130,7 @@
     <header class="site-header">
         <div class="site-header__bar">
             <a class="brand" href="#home" data-scroll-top>
-                <img class="brand__logo" src="Src/ND_Logo.webp" alt="Nagarjuna Digitals logo" width="56" height="56">
+                <img class="brand__logo" src="Src/ND_Logo_128.png" alt="Nagarjuna Digitals logo" width="56" height="56" decoding="async">
                 <span class="brand__text">
                     <strong>Nagarjuna Digitals</strong>
                     <small>Flex Printing <i></i> Banners <i></i> Digital Prints</small>
@@ -198,7 +200,7 @@
 
             <div class="hero__visual">
                 <span class="hero__disc" aria-hidden="true"></span>
-                <img class="hero__machine" src="Src/Services/FlexPrinting/flex_serviceImage.png" alt="Large-format flex printing machine at Nagarjuna Digitals" width="900" height="700">
+                <img class="hero__machine" src="Src/Services/FlexPrinting/flex_serviceImage.png" alt="Large-format flex printing machine at Nagarjuna Digitals" width="300" height="300" fetchpriority="high">
 
                 <div class="hero__chip hero__chip--rating">
                     <span class="hero__chip-icon" aria-hidden="true">★</span>
@@ -290,7 +292,18 @@
             <h2 id="services-title">Our Services</h2>
             <p class="services__tag">Complete Printing &amp; Branding Solutions</p>
         </div>
-        <div class="services__grid" id="servicesGrid"></div>
+        <div class="services__grid" id="servicesGrid" aria-busy="true">
+            <!-- skeleton cards: replaced by the real cards as soon as script.js runs -->
+            <div class="svc-card svc-skel svc-card--featured" aria-hidden="true"><span class="svc-skel__art"></span><span class="svc-skel__line"></span><span class="svc-skel__pill"></span></div>
+            <div class="svc-card svc-skel" aria-hidden="true"><span class="svc-skel__art"></span><span class="svc-skel__line"></span><span class="svc-skel__pill"></span></div>
+            <div class="svc-card svc-skel" aria-hidden="true"><span class="svc-skel__art"></span><span class="svc-skel__line"></span><span class="svc-skel__pill"></span></div>
+            <div class="svc-card svc-skel" aria-hidden="true"><span class="svc-skel__art"></span><span class="svc-skel__line"></span><span class="svc-skel__pill"></span></div>
+            <div class="svc-card svc-skel" aria-hidden="true"><span class="svc-skel__art"></span><span class="svc-skel__line"></span><span class="svc-skel__pill"></span></div>
+            <div class="svc-card svc-skel" aria-hidden="true"><span class="svc-skel__art"></span><span class="svc-skel__line"></span><span class="svc-skel__pill"></span></div>
+            <div class="svc-card svc-skel" aria-hidden="true"><span class="svc-skel__art"></span><span class="svc-skel__line"></span><span class="svc-skel__pill"></span></div>
+            <div class="svc-card svc-skel" aria-hidden="true"><span class="svc-skel__art"></span><span class="svc-skel__line"></span><span class="svc-skel__pill"></span></div>
+            <div class="svc-card svc-skel" aria-hidden="true"><span class="svc-skel__art"></span><span class="svc-skel__line"></span><span class="svc-skel__pill"></span></div>
+        </div>
     </section>
 
     <!-- ================= Service Popup ================= -->
@@ -700,7 +713,7 @@
         <div class="site-footer__inner">
             <div class="site-footer__brand">
                 <a class="brand brand--footer" href="#home" data-scroll-top>
-                    <img class="brand__logo" src="Src/ND_Logo.webp" alt="Nagarjuna Digitals logo" width="52" height="52" loading="lazy">
+                    <img class="brand__logo" src="Src/ND_Logo_128.png" alt="Nagarjuna Digitals logo" width="52" height="52" loading="lazy" decoding="async">
                     <span class="brand__text"><strong>Nagarjuna Digitals</strong><small>Flex &amp; Digital Printing, Kakinada</small></span>
                 </a>
                 <p>Backed by 15+ years of trust and experience, Nagarjuna Digitals delivers premium-quality flex printing and digital printing solutions in Kakinada. We combine superior materials, professional craftsmanship, and on-time delivery to bring your ideas to life, exactly as promised.</p>
@@ -736,7 +749,7 @@
         </div>
     </footer>
 
-    <script src="script.js"></script>
+    <script src="script.js" defer></script>
 </body>
 
 </html>

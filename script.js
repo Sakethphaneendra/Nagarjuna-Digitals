@@ -1,3 +1,15 @@
+// =========================================================
+// SKELETON LOADING: shimmer on a holder until its image has loaded
+// =========================================================
+function skeletonImage(img, holder = img.parentElement) {
+  if (!img || !holder) return;
+  if (img.complete && img.naturalWidth > 0) return;
+  holder.classList.add("is-loading");
+  const done = () => holder.classList.remove("is-loading");
+  img.addEventListener("load", done, { once: true });
+  img.addEventListener("error", done, { once: true });
+}
+
 // ---------- Review data ----------
 const reviews = [
   { name: "Mouli", rating: 5, text: "Mahesh Sir helped me a lot with my shop flex board. The designers understood my requirements perfectly and handled everything from design to printing. Excellent quality and service!" },
@@ -117,21 +129,18 @@ function init() {
   renderRow("row1", reviews.slice(0, half), 0);
   renderRow("row2", reviews.slice(half), 3);
 
-  // Rating summary
-  const avg = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
-  document.getElementById("avgScore").textContent = avg.toFixed(1);
-  document.getElementById("avgStars").innerHTML = starsHTML(Math.round(avg));
-  document.getElementById("reviewCount").textContent = reviews.length;
+  // Rating summary: the score and review count are written in index.html
+  // (your real Google numbers), so only the stars are drawn here.
+  const score = parseFloat(document.getElementById("avgScore")?.textContent) || 5;
+  const stars = document.getElementById("avgStars");
+  if (stars) stars.innerHTML = starsHTML(Math.round(score));
 }
 
-document.addEventListener("DOMContentLoaded", init);
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+else init();
 
-// Recalculate speed when crossing the mobile breakpoint
-let resizeTimer;
-window.addEventListener("resize", () => {
-  clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(init, 250);
-});
+// Rebuild only when crossing the mobile breakpoint (not on every resize)
+window.matchMedia("(max-width: 640px)").addEventListener("change", init);
 
 
 
@@ -444,7 +453,7 @@ window.addEventListener("resize", () => {
       ? `<span class="svc-card__pill-lead">${m[1]}</span><b>${m[2]}</b>${m[3]}`
       : `<span class="svc-card__pill-lead">${t}</span>`;
   };
-  const cardArt = (s) => (s.image ? `<img src="${s.image}" alt="${s.name.trim()} in Kakinada" loading="lazy">` : ART[s.id] || "");
+  const cardArt = (s) => (s.image ? `<img src="${s.image}" alt="${s.name.trim()} in Kakinada" width="480" height="480" loading="lazy" decoding="async">` : ART[s.id] || "");
 
   // ---------- Render cards ----------
   const grid = document.getElementById("servicesGrid");
@@ -465,6 +474,8 @@ window.addEventListener("resize", () => {
       </button>`
     )
     .join("");
+  grid.removeAttribute("aria-busy");
+  grid.querySelectorAll(".svc-card__art img").forEach((img) => skeletonImage(img));
 
   // ---------- Popup elements ----------
   const $ = (id) => document.getElementById(id);
@@ -770,10 +781,18 @@ window.addEventListener("resize", () => {
     el.empty.hidden = false;
     el.prev.hidden = el.next.hidden = el.thumbs.hidden = el.count.hidden = true;
 
+    // skeleton shimmer until the first image arrives (or none exist)
+    const main = el.img.parentElement;
+    let pending = srcs.length;
+    main.classList.toggle("is-loading", pending > 0);
+    const settle = () => { if (token === galleryToken && --pending <= 0) main.classList.remove("is-loading"); };
+
     srcs.forEach((src, i) => {
       const probe = new Image();
+      probe.onerror = settle;
       probe.onload = () => {
         if (token !== galleryToken) return; // another service was opened meanwhile
+        main.classList.remove("is-loading");
         loaded[i] = true;
         const current = state.images[state.img];
         state.images = srcs.filter((_, n) => loaded[n]);
@@ -890,18 +909,17 @@ window.addEventListener("resize", () => {
   const track = document.getElementById("workTrack");
   if (!viewport || !track) return;
 
-  // Photos: Src/OurWork/ProofOfWork1.webp, Src/OurWork/ProofOfWork2.webp, ...
+  // Photos in Src/OurWork. List ONLY the files that exist (missing files cause errors
+  // and slow the page). Add a line for each new photo, e.g. ProofOfWork2.webp.
   // Add a caption by filling in `title` (leave it "" for no caption).
-  const WORK = [
+  const PHOTOS = [
     { src: "Src/OurWork/ProofOfWork1.webp", title: "" },
-    { src: "Src/OurWork/ProofOfWork2.webp", title: "" },
-    { src: "Src/OurWork/ProofOfWork3.webp", title: "" },
     { src: "Src/OurWork/ProofOfWork4.webp", title: "" },
-    { src: "Src/OurWork/ProofOfWork5.webp", title: "" },
-    { src: "Src/OurWork/ProofOfWork6.webp", title: "" },
-    { src: "Src/OurWork/ProofOfWork7.webp", title: "" },
-    { src: "Src/OurWork/ProofOfWork8.webp", title: "" }
+    { src: "Src/OurWork/ProofOfWork6.webp", title: "" }
   ];
+  // repeat the photos so one set is always wider than the screen
+  const WORK = [];
+  while (WORK.length < 8) WORK.push(...PHOTOS);
 
   const SPEED = 40;          // auto-scroll speed in pixels per second
   const RESUME_AFTER = 2500; // ms to wait after the customer drags / swipes
@@ -924,7 +942,7 @@ window.addEventListener("resize", () => {
   // Render the set twice so the strip can loop forever
   const itemHTML = (w, i, clone) => `
     <figure class="work__item" style="--ph:${PLACEHOLDERS[i % PLACEHOLDERS.length]};--dot:${DOTS[i % DOTS.length]}"${clone ? ' aria-hidden="true"' : ""} data-file="${file(w.src)}">
-      <img src="${w.src}" alt="${w.title ? esc(w.title) : `Nagarjuna Digitals work sample ${i + 1}`}" loading="lazy" draggable="false">
+      <img src="${w.src}" alt="${w.title ? esc(w.title) : `Nagarjuna Digitals printing work in Kakinada, sample ${(i % PHOTOS.length) + 1}`}" width="300" height="380" loading="lazy" decoding="async" draggable="false">
       ${w.title ? `<figcaption><i></i>${esc(w.title)}</figcaption>` : ""}
     </figure>`;
   track.innerHTML =
@@ -933,6 +951,7 @@ window.addEventListener("resize", () => {
 
   // Missing photo → nice placeholder with the file name to upload
   track.querySelectorAll(".work__item img").forEach((img) => {
+    skeletonImage(img);
     img.addEventListener("error", () => {
       const fig = img.parentElement;
       fig.classList.add("work__item--empty");
@@ -954,9 +973,18 @@ window.addEventListener("resize", () => {
   let anim = null;          // arrow-button animation
   let drag = null;
 
-  const items = () => track.children;
-  const period = () => items()[WORK.length].offsetLeft - items()[0].offsetLeft; // width of one set
-  const step = () => items()[1].offsetLeft - items()[0].offsetLeft;            // one card + gap
+  // measure once (and again on resize) instead of on every animation frame
+  let periodW = 0, stepW = 0;
+  function measure() {
+    const items = track.children;
+    periodW = items[WORK.length].offsetLeft - items[0].offsetLeft; // width of one set
+    stepW = items[1].offsetLeft - items[0].offsetLeft;            // one card + gap
+  }
+  measure();
+  if ("ResizeObserver" in window) new ResizeObserver(measure).observe(viewport);
+  else window.addEventListener("resize", measure);
+  const period = () => periodW;
+  const step = () => stepW;
 
   function wrap() {
     const p = period();
@@ -967,7 +995,7 @@ window.addEventListener("resize", () => {
 
   function apply() {
     viewport.scrollLeft = pos;
-    lastSet = viewport.scrollLeft;
+    lastSet = viewport.scrollLeft;  // the browser may round the value; remember what it kept
   }
 
   function tick(t) {
