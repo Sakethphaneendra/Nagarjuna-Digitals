@@ -254,12 +254,13 @@ window.addEventListener("resize", () => {
     design: { mrp: 249, first: 99, extra: 50, max: 500 }
   };
 
-  // Images live in the Src folder, named like  Src/Flex_Printing_Image_1.jpeg
-  // Missing files are skipped automatically, so add as many as you like (up to IMAGE_COUNT).
+  // Popup images live in the Src folder, 4 per service, named  <file>ServiceImg1.webp ... 4.webp
+  //   e.g. Src/FlexPrintingServiceImg1.webp, Src/FlexPrintingServiceImg2.webp ...
+  // Missing files are skipped automatically.
   const IMAGE_FOLDER = "Src";
-  const IMAGE_COUNT = 5;
+  const IMAGE_COUNT = 4;
   const imagesFor = (file) =>
-    Array.from({ length: IMAGE_COUNT }, (_, i) => `${IMAGE_FOLDER}/${file}_Image_${i + 1}.jpeg`);
+    Array.from({ length: IMAGE_COUNT }, (_, i) => `${IMAGE_FOLDER}/${file}ServiceImg${i + 1}.webp`);
 
   // ---------- Services ----------
   // Card look:
@@ -273,7 +274,7 @@ window.addEventListener("resize", () => {
   //       "help"    → lighting / fixing questions + WhatsApp help request (call back in 30 min)
   const services = [
     {
-      id: "flex", file: "Flex_Printing", name: "Flex Printing", featured: true, tone: "blue",
+      id: "flex", file: "FlexPrinting", name: "Flex Printing", featured: true, tone: "blue",
       image: "Src/flex_serviceImage.png",
       type: "order", pill: "Starts at just ₹99",
       desc: "High-resolution flex printing for shop fronts, events and promotions. Vibrant colours that stay bright outdoors.",
@@ -289,29 +290,29 @@ window.addEventListener("resize", () => {
       ]
     },
     {
-      id: "billboard", file: "Bill_Boards", name: "Bill Boards", tone: "peach",
+      id: "billboard", file: "BillBoards", name: "Bill Boards", tone: "peach",
       type: "help", pill: "Get free help", requestName: "Bill Board",
       desc: "Large-format hoardings and bill boards that get your brand noticed from a distance. Tell us what you need and our team will guide you."
     },
     {
-      id: "banner", file: "Outdoor_Banners", name: "Banners", tone: "yellow",
+      id: "banner", file: "Banners", name: "Banners", tone: "yellow",
       layout: "CenterDesign", image: "Src/OutdoorBanner_Service.webp",
       type: "order", pill: "Starts at just ₹99",
       desc: "Weather-resistant outdoor banners with eyelets, ready to hang for sales, openings and events."
     },
     {
-      id: "cards", file: "Visiting_Cards", name: "Visiting Cards", tone: "pink",
+      id: "cards", file: "VisitingCards", name: "Visiting Cards", tone: "pink",
       type: "enquiry", pill: "Check Prices",
       desc: "Sharp, professional visiting cards that leave a lasting first impression.",
       offer: { price: "₹300", text: "per 100 visiting cards" }
     },
     {
-      id: "sunboard", file: "Sun_Boards", name: "Sun Boards", tone: "orange",
+      id: "sunboard", file: "SunBoards", name: "Sun Boards", tone: "orange",
       type: "enquiry", pill: "Get best price",
       desc: "Rigid, lightweight sun boards for indoor signage, displays and name boards."
     },
     {
-      id: "standee", file: "Standies", name: "Standies", sub: "(Roll Up)", tone: "lav",
+      id: "standee", file: "Standees", name: "Standies", sub: "(Roll Up)", tone: "lav",
       type: "enquiry", pill: "Check Prices",
       desc: "Portable roll-up standees for exhibitions, counters and shop entrances. Sets up in seconds.",
       offer: { price: "₹399", text: "Roll-up standee 6×3 ft · includes flex + stand · 1 day rent" }
@@ -334,7 +335,7 @@ window.addEventListener("resize", () => {
       ]
     },
     {
-      id: "vinyl", file: "Vinyl_Printing", name: "Vinyl Printing", tone: "pink",
+      id: "vinyl", file: "VinylPrinting", name: "Vinyl Printing", tone: "pink",
       type: "order", pill: "Starts at just ₹180",   
       desc: "Vinyl prints and stickers for glass, walls, vehicles and products — custom cut to any shape.",
       qualityLabel: "Material",
@@ -343,7 +344,7 @@ window.addEventListener("resize", () => {
       sizes: [{ w: 2, h: 3 }, { w: 4, h: 3 }, { w: 6, h: 4 }]
     },
     {
-      id: "shopboard", file: "Shop_Boards", name: "Shop Boards", tone: "mint",
+      id: "shopboard", file: "ShopBoards", name: "Shop Boards", tone: "mint",
       type: "help", pill: "Get free help", requestName: "Shop Board",
       desc: "Eye-catching shop name boards — designed, printed and installed by our team. Tell us what you need and we'll guide you."
     }
@@ -437,7 +438,7 @@ window.addEventListener("resize", () => {
       ? `<span class="svc-card__pill-lead">${m[1]}</span><b>${m[2]}</b>${m[3]}`
       : `<span class="svc-card__pill-lead">${t}</span>`;
   };
-  const cardArt = (s) => (s.image ? `<img src="${s.image}" alt="" loading="lazy">` : ART[s.id] || "");
+  const cardArt = (s) => (s.image ? `<img src="${s.image}" alt="${s.name.trim()} in Kakinada" loading="lazy">` : ART[s.id] || "");
 
   // ---------- Render cards ----------
   const grid = document.getElementById("servicesGrid");
@@ -477,7 +478,7 @@ window.addEventListener("resize", () => {
     helpGroups: modal.querySelectorAll("[data-help]"),
     summary: $("svcSummary"), total: $("svcTotal"), totalNote: $("svcTotalNote"),
     cta: $("svcCta"), ctaText: $("svcCtaText"),
-    img: $("svcImg"), empty: $("svcImgEmpty"), thumbs: $("svcThumbs"), prev: $("svcPrev"), next: $("svcNext")
+    img: $("svcImg"), count: $("svcCount"), empty: $("svcImgEmpty"), thumbs: $("svcThumbs"), prev: $("svcPrev"), next: $("svcNext")
   };
 
   const inr = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
@@ -747,7 +748,7 @@ window.addEventListener("resize", () => {
     el.img.hidden = true;
     el.img.removeAttribute("src");
     el.empty.hidden = false;
-    el.prev.hidden = el.next.hidden = el.thumbs.hidden = true;
+    el.prev.hidden = el.next.hidden = el.thumbs.hidden = el.count.hidden = true;
 
     srcs.forEach((src, i) => {
       const probe = new Image();
@@ -767,9 +768,9 @@ window.addEventListener("resize", () => {
 
   function drawThumbs() {
     const multi = state.images.length > 1;
-    el.prev.hidden = el.next.hidden = el.thumbs.hidden = !multi;
+    el.prev.hidden = el.next.hidden = el.thumbs.hidden = el.count.hidden = !multi;
     el.thumbs.innerHTML = state.images
-      .map((src, i) => `<button type="button" class="svc-thumb" data-img="${i}" aria-label="Show image ${i + 1}"><img src="${src}" alt=""></button>`)
+      .map((src, i) => `<button type="button" class="svc-thumb" data-img="${i}" aria-label="Show image ${i + 1}"><img src="${src}" alt="" loading="lazy"></button>`)
       .join("");
   }
 
@@ -779,7 +780,8 @@ window.addEventListener("resize", () => {
     state.img = (i + imgs.length) % imgs.length;
     el.empty.hidden = true;
     el.img.hidden = false;
-    el.img.alt = `${state.fullName} — image ${state.img + 1}`;
+    el.img.alt = `${state.fullName} in Kakinada by Nagarjuna Digitals, image ${state.img + 1}`;
+    el.count.textContent = `${state.img + 1} / ${imgs.length}`;
     if (!silent) {
       el.img.src = imgs[state.img];
       el.img.style.animation = "none";
@@ -797,7 +799,9 @@ window.addEventListener("resize", () => {
   // Buttons anywhere on the page: data-svc-open="flex" opens that service's popup
   document.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-svc-open]");
-    if (btn) openService(btn.dataset.svcOpen);
+    if (!btn) return;
+    e.preventDefault();
+    openService(btn.dataset.svcOpen);
   });
 
   el.sizes.addEventListener("click", (e) => {
@@ -1057,19 +1061,37 @@ window.addEventListener("resize", () => {
   document.addEventListener("click", (e) => { if (!header.contains(e.target)) setMenu(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
 
-  // highlight the nav link of the section on screen
+  // Home / logo / "Back to top": glide smoothly to the top
+  document.querySelectorAll("[data-scroll-top]").forEach((a) =>
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      setMenu(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    })
+  );
+
+  // highlight the nav link of the section on screen (Home until Services is reached)
   const links = [...nav.querySelectorAll('a[href^="#"]')];
-  const targets = links.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        const id = "#" + en.target.id;
-        links.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === id));
-      });
-    }, { rootMargin: "-45% 0px -50% 0px" });
-    targets.forEach((t) => io.observe(t));
+  const sections = links
+    .map((a) => ({ a, el: document.querySelector(a.getAttribute("href")) }))
+    .filter((x) => x.el);
+  let ticking = false;
+  function markActive() {
+    ticking = false;
+    const line = window.scrollY + window.innerHeight * 0.35;
+    let current = sections[0];
+    sections.forEach((x) => { if (x.el.getBoundingClientRect().top + window.scrollY <= line) current = x; });
+    if (window.scrollY < 40) current = sections[0];
+    links.forEach((a) => a.classList.toggle("is-active", a === current.a));
   }
+  window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(markActive); } }, { passive: true });
+  window.addEventListener("resize", markActive);
+  markActive();
+
+  // footer year
+  const year = document.getElementById("footerYear");
+  if (year) year.textContent = new Date().getFullYear();
 
   // trust checks tick in when the card comes into view
   const trust = document.querySelector(".trust");

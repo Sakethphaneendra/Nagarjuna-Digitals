@@ -1,0 +1,6 @@
+# Nagarjuna Digitals: allow all search engines
+User-agent: *
+Allow: /
+
+# Replace YOUR-DOMAIN.com with the real website address before going live
+Sitemap: https://YOUR-DOMAIN.com/sitemap.xml
