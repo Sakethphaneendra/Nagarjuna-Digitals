@@ -1,15 +1,3 @@
-// =========================================================
-// SKELETON LOADING: shimmer on a holder until its image has loaded
-// =========================================================
-function skeletonImage(img, holder = img.parentElement) {
-  if (!img || !holder) return;
-  if (img.complete && img.naturalWidth > 0) return;
-  holder.classList.add("is-loading");
-  const done = () => holder.classList.remove("is-loading");
-  img.addEventListener("load", done, { once: true });
-  img.addEventListener("error", done, { once: true });
-}
-
 // ---------- Review data ----------
 const reviews = [
   { name: "Mouli", rating: 5, text: "Mahesh Sir helped me a lot with my shop flex board. The designers understood my requirements perfectly and handled everything from design to printing. Excellent quality and service!" },
@@ -44,111 +32,67 @@ const reviews = [
   { name: "Nikhil", rating: 5, text: "Highly satisfied with Nagarjuna Digitals. Mahesh Sir and the designers provide excellent support. From initial discussion to final installation, everything was smooth and professional." }
 ];
 
-// ---------- Icons ----------
-const STAR_PATH = "M12 2.5l2.94 5.96 6.56.95-4.75 4.63 1.12 6.53L12 17.49l-5.87 3.08 1.12-6.53L2.5 9.41l6.56-.95L12 2.5z";
-
-const googleIcon = `
-  <svg viewBox="0 0 48 48" aria-hidden="true">
-    <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
-    <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
-    <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
-    <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/>
-  </svg>`;
-
-const verifiedIcon = `
-  <svg
-    class="verified-badge"
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 24 24"
-    width="20"
-    height="20"
-    role="img"
-    aria-label="Verified"
-  >
-    <path
-      fill="#1D9BF0"
-      d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z"
-    />
-    <path
-      fill="#FFFFFF"
-      d="M10.66 16.59l-3.54-3.54 1.41-1.41 2.13 2.12 4.95-4.95 1.41 1.42-6.36 6.36z"
-    />
-  </svg>
-`;
-
-const avatarColors = [
-  "#c62828", "#3f33a6", "#7a2e12", "#1a73e8", "#0f6b35",
-  "#7b2fd6", "#d0531c", "#00796b", "#ad1457", "#455a64"
-];
-
 // ---------- Helpers ----------
 const escapeHTML = (str) =>
   str.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+// Tab stays inside an open popup
+function keepFocusIn(box, e) {
+  const all = [...box.querySelectorAll("a[href], button, input, textarea, iframe")].filter((x) => !x.disabled && x.getClientRects().length);
+  if (!all.length) return;
+  const first = all[0], last = all[all.length - 1];
+  if (!box.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+  else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+}
+
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 function starsHTML(rating) {
   let html = "";
   for (let i = 1; i <= 5; i++) {
-    html += `<svg class="star${i > rating ? " star--off" : ""}" viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR_PATH}"/></svg>`;
+    html += `<svg class="star${i > rating ? " star--off" : ""}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.94 5.96 6.56.95-4.75 4.63 1.12 6.53L12 17.49l-5.87 3.08 1.12-6.53L2.5 9.41l6.56-.95L12 2.5z"/></svg>`;
   }
   return html;
 }
 
-function cardHTML(review, index, hidden = false) {
-  const initial = review.name.trim().charAt(0).toUpperCase();
-  const color = avatarColors[index % avatarColors.length];
-  return `
-    <article class="review"${hidden ? ' aria-hidden="true"' : ""}>
-      <div class="review__avatar" style="background:${color}">
-        ${initial}
-        <span class="review__google">${googleIcon}</span>
-      </div>
-      <div class="review__body">
-        <h3 class="review__name">${escapeHTML(review.name)} ${verifiedIcon}</h3>
-        <div class="review__stars" role="img" aria-label="${review.rating} out of 5 stars">${starsHTML(review.rating)}</div>
-        <p class="review__text">${escapeHTML(review.text)}</p>
-      </div>
-    </article>`;
-}
+// =========================================================
+// REVIEWS: one large quote; pick a customer's name or use the arrows
+// =========================================================
+(function () {
+  const stage = document.getElementById("quoteStage");
+  const names = document.getElementById("names");
+  const count = document.getElementById("quoteCount");
+  if (!stage || !names) return;
+  let at = 0;
 
-// Render a row, then append a duplicate copy so the CSS loop is seamless
-function renderRow(trackId, items, offset) {
-  const track = document.getElementById(trackId);
-  const original = items.map((r, i) => cardHTML(r, i + offset)).join("");
-  const copy = items.map((r, i) => cardHTML(r, i + offset, true)).join("");
-  track.innerHTML = original + copy;
+  names.innerHTML = reviews.map((r, i) => `<button type="button" data-i="${i}">${escapeHTML(r.name)}</button>`).join("");
 
-  // Keep a constant, comfortable speed regardless of how many cards there are
-  const pxPerSecond = window.matchMedia("(max-width: 640px)").matches ? 35 : 45;
-  const duration = track.scrollWidth / 2 / pxPerSecond;
-  track.style.setProperty("--speed", `${duration}s`);
-}
+  function show(i, user) {
+    at = (i + reviews.length) % reviews.length;
+    const r = reviews[at];
+    stage.innerHTML = `
+      <blockquote><p>${escapeHTML(r.text)}</p>
+        <footer><cite>${escapeHTML(r.name)}</cite><span class="stars" role="img" aria-label="${r.rating} out of 5 stars">${starsHTML(r.rating)}</span></footer>
+      </blockquote>`;
+    count.textContent = `${at + 1} of ${reviews.length}`;
+    [...names.children].forEach((b, n) => b.setAttribute("aria-pressed", String(n === at)));
+    // on phones the names are one sliding row: keep the chosen one in view
+    if (user && names.scrollWidth > names.clientWidth) {
+      const b = names.children[at];
+      names.scrollTo({ left: b.offsetLeft - names.clientWidth / 2 + b.offsetWidth / 2, behavior: reduceMotion ? "auto" : "smooth" });
+    }
+  }
+  names.addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (b) show(Number(b.dataset.i), true); });
+  document.getElementById("quotePrev").addEventListener("click", () => show(at - 1, true));
+  document.getElementById("quoteNext").addEventListener("click", () => show(at + 1, true));
+  show(0);
 
-// ---------- Init ----------
-function init() {
-  const half = Math.ceil(reviews.length / 2);
-  renderRow("row1", reviews.slice(0, half), 0);
-  renderRow("row2", reviews.slice(half), 3);
-
-  // Rating summary: the score and review count are written in index.html
-  // (your real Google numbers), so only the stars are drawn here.
-  const score = parseFloat(document.getElementById("avgScore")?.textContent) || 5;
-  const stars = document.getElementById("avgStars");
-  if (stars) stars.innerHTML = starsHTML(Math.round(score));
-}
-
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
-else init();
-
-// Rebuild only when crossing the mobile breakpoint (not on every resize)
-window.matchMedia("(max-width: 640px)").addEventListener("change", init);
-
-
-
-
-
-
-//  Sticky Pill
-
+  // the score and the number of reviews are written in index.html (your real Google numbers)
+  const score = parseFloat(document.getElementById("avgScore").textContent) || 5;
+  document.getElementById("avgStars").innerHTML = `${starsHTML(0)}<i>${starsHTML(5)}</i>`;
+  document.querySelector("#avgStars i").style.width = `${(score / 5) * 100}%`; // 4.7 fills 94% of the row
+})();
 
 // =========================================================
 // STICKY PILL  (Get Directions + Call panels)
@@ -200,6 +144,7 @@ window.matchMedia("(max-width: 640px)").addEventListener("change", init);
   overlay.addEventListener("click", () => closePanel());
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closePanel();
+    if (e.key === "Tab" && activePanel) keepFocusIn(activePanel, e);
   });
 })();
 
@@ -259,7 +204,7 @@ window.matchMedia("(max-width: 640px)").addEventListener("change", init);
     custom: true,                                   // show the "Custom Size" option
     customRate: { normal: 15, star: 30, vinyl: 30 }, // price per sq. unit
     rollWidths: [2, 3, 4, 6, 8, 10],                // available roll widths
-    // Design add-on: 1st design ₹99, each extra design +₹50, never more than ₹500 in total
+    // Design add-on (or { free: true } when designing is included): 1st design ₹99, each extra design +₹50, never more than ₹500 in total
     design: { mrp: 249, first: 99, extra: 50, max: 500 }
   };
 
@@ -272,20 +217,17 @@ window.matchMedia("(max-width: 640px)").addEventListener("change", init);
     Array.from({ length: IMAGE_COUNT }, (_, i) => `${IMAGE_FOLDER}/${file}/${file}ServiceImg${i + 1}.webp`);
 
   // ---------- Services ----------
-  // Card look:
-  //   image:  a photo from Src for the card (otherwise a built-in drawing is used)
-  //   layout: "CenterDesign" → big image on top, pill bottom-left, title next to the pill
-  //           "RightDesign"  → image on the right, title above the pill on the left
-  //           (leave it out for the standard small card: icon left, text right)
-  //   tone:   card colour: blue, peach, lav, orange, pink, mint, yellow
+  // Homepage list: `te` is the Telugu name, `line` the short text, `price` what is shown on
+  // the right, `photo` a file in Src/Home. Services without a `line` are not in that list
+  // (Flex Printing and Shop Boards have their own large blocks above it).
+  // `features` (optional) is the short tick list in the popup.
   // type: "order"   → sizes, quality, quantity, design and price
   //       "enquiry" → no price list; "contact us for the best price" + WhatsApp enquiry
   //       "help"    → lighting / fixing questions + WhatsApp help request (call back in 30 min)
   const services = [
     {
-      id: "flex", file: "FlexPrinting", name: "Flex Printing", featured: true, tone: "blue",
-      image: "Src/Services/FlexPrinting/flex_serviceImage.png",
-      type: "order", pill: "Starts at just ₹99",
+      id: "flex", file: "FlexPrinting", name: "Flex Printing",
+      type: "order",
       desc: "High-resolution flex printing for shop fronts, events and promotions. Vibrant colours that stay bright outdoors.",
       qualities: [
         { id: "normal", label: "Normal Flex" },
@@ -298,190 +240,154 @@ window.matchMedia("(max-width: 640px)").addEventListener("change", init);
         { w: 6, h: 4, prices: { normal: 360, star: 720, vinyl: 720 } }
       ]
     },
+   
     {
-      id: "billboard", file: "BillBoards", name: "Bill Boards", tone: "peach",
-      layout: "RightDesign", image: "Src/Services/BillBoards/BillBoards_Card.png",
-      type: "help", pill: "Get free help", requestName: "Bill Board",
-      desc: "Large-format hoardings and bill boards that get your brand noticed from a distance. Tell us what you need and our team will guide you."
-    },
-    {
-      id: "banner", file: "Banners", name: "Banners", tone: "yellow",
-      layout: "CenterDesign", image: "Src/Services/Banners/OutdoorBanner_Service.webp",
-      type: "order", pill: "Starts at just ₹99",
+      id: "banner", te: "బ్యానర్లు", line: "Outdoor banners with eyelets, ready to hang",
+      price: "From ₹99", photo: "banner", alt: "Printed entrance arch and banners at an event",
+      file: "Banners", name: "Banners",
+      type: "order",
       desc: "Weather-resistant outdoor banners with eyelets, ready to hang for sales, openings and events."
     },
     {
-      id: "cards", file: "VisitingCards", name: "Visiting Cards", tone: "pink",
-      layout: "RightDesign", image: "Src/Services/VisitingCards/VisitingCards_Card.png",
-      type: "enquiry", pill: "Check Prices",
+      id: "cards", te: "విజిటింగ్ కార్డులు", line: "Sharp cards in Telugu or English. Minimum 500",
+      price: "₹500 for 500", photo: "cards", alt: "Stacks of purple visiting cards printed in Telugu",
+      file: "VisitingCards", name: "Visiting Cards",
+      type: "order",
       desc: "Sharp, professional visiting cards that leave a lasting first impression.",
-      offer: { price: "₹300", text: "per 100 visiting cards" }
-    },
-    {
-      id: "sunboard", file: "SunBoards", name: "Sun Boards", tone: "lav",
-      layout: "RightDesign", image: "Src/Services/SunBoards/SunBoards_Card.png",
-      type: "enquiry", pill: "Get best price",
-      desc: "Rigid, lightweight sun boards for indoor signage, displays and name boards."
-    },
-    {
-      id: "standee", file: "Standees", name: "Standies", sub: "(Roll Up)", tone: "mint",
-      layout: "RightDesign", image: "Src/Services/Standees/Standees_Card.png",
-      type: "enquiry", pill: "Check Prices",
-      desc: "Portable roll-up standees for exhibitions, counters and shop entrances. Sets up in seconds.",
-      offer: { price: "₹399", text: "Roll-up standee 6×3 ft · includes flex + stand · 1 day rent" }
-    },
-    {
-      id: "poster", file: "Posters", name: "Posters", tone: "yellow",
-      layout: "RightDesign", image: "Src/Services/Posters/Posters_Card.png",
-      type: "order", pill: "Starts at just ₹50",
-      desc: "Bright, crisp posters for promotions, offers, events and décor.",
+      features: ["Minimum Order – 500 Cards", "₹500 for every 500 cards"],
+      pack: 500, packName: "cards",    // sold in packs: 500, 1000, 1500...
       custom: false,
-      qualityLabel: "Quality",
+      qualities: [{ id: "card", label: "Visiting cards" }],
+      sizes: [{ label: "Visiting cards", prices: { card: 500 } }]
+    },
+    {
+      id: "sunboard", te: "సన్ బోర్డులు", line: "3mm foam board, cut to any shape",
+      price: "₹150 per sq.ft", photo: "sunboard", alt: "Large sun board display for a Diwali festival",
+      file: "SunBoards", name: "Sun Boards",
+      type: "order",
+      desc: "Premium Sun Board printing with a premium sticker applied to a 3mm foam board. Includes professional shape cutting and final finishing.",
+      features: ["Premium sticker on 3mm foam board", "Custom shape cutting included", "Professional finishing, ready to display", "2 × 3 ft: ₹900, or ₹999 with our design"],
+      qualityLabel: "Material",
+      qualities: [{ id: "sunboard", label: "3mm Sun Board", tag: "₹150 / sq.ft" }],
+      byArea: true,                    // price = exact width × height × rate, no roll widths
+      customRate: { sunboard: 150 },
+      sizes: [{ w: 2, h: 3 }, { w: 4, h: 3 }, { w: 6, h: 4 }]
+    },
+    {
+      id: "standee", te: "స్టాండీలు", line: "Printed flex, rolling stand and design included",
+      price: "₹1,999", photo: "standee", alt: "Roll-up standee for a hiring event",
+      file: "Standees", name: "Roll-up Standees",
+      type: "order",
+      desc: "A complete, ready-to-use standee for exhibitions, counters and shop entrances. ₹1,999 covers both the printed flex and the rolling stand. Need one for just a day? Renting is ₹399, ask us on WhatsApp.",
+      features: ["Top-class black-back flex that blocks sunlight, so colours look vibrant", "Premium rolling stand mechanism", "Complete and ready to use", "Free professional designing"],
+      custom: false,
+      qualityLabel: "Included",
+      qualities: [{ id: "standee", label: "Black-back flex + rolling stand" }],
+      sizes: [{ w: 3, h: 6, prices: { standee: 1999 } }],
+      design: { free: true }
+    },
+    {
+      id: "poster", te: "పోస్టర్లు", line: "A4 ₹40, A3 ₹75, on paper, sticker or board",
+      price: "From ₹40", photo: "poster", alt: "Wall of film posters above a sofa",
+      file: "Posters", name: "Posters & Stickers",
+      type: "order",
+      desc: "Bright, crisp posters and stickers for promotions, offers, events and décor. Same price on every material.",
+      custom: false,
+      qualityLabel: "Material (same price)",
       qualities: [
-        { id: "normal", label: "Normal" },
+        { id: "normal", label: "Normal poster" },
         { id: "sticker", label: "Sticker" },
-        { id: "board", label: "Board" }
+        { id: "board", label: "300 GSM board" }
       ],
       sizes: [
-        { label: "A4", prices: { normal: 50, sticker: 100, board: 150 } },  // Board: placeholder
-        { label: "A3", prices: { normal: 100, sticker: 200, board: 300 } } // A3: placeholders
+        { label: "A4", prices: { normal: 40, sticker: 40, board: 40 } },
+        { label: "A3", prices: { normal: 75, sticker: 75, board: 75 } }
       ]
     },
     {
-      id: "vinyl", file: "VinylPrinting", name: "Vinyl Printing", tone: "peach",
-      layout: "RightDesign", image: "Src/Services/VinylPrinting/VinylPrinting_Card.png",
-      type: "order", pill: "Starts at just ₹180",
+      id: "vinyl", te: "వినైల్ ప్రింటింగ్", line: "For glass, walls, vehicles and products",
+      price: "From ₹180", photo: "vinyl", alt: "Hands peeling the backing from a printed vinyl sheet",
+      file: "VinylPrinting", name: "Vinyl Printing",
+      type: "order",
       desc: "Vinyl prints and stickers for glass, walls, vehicles and products — custom cut to any shape.",
       qualityLabel: "Material",
       qualities: [{ id: "vinyl", label: "Vinyl Sticker", tag: "₹30 / sq.ft" }],
       // no prices here → price = width × height × ₹30  (2×3 = ₹180)
       sizes: [{ w: 2, h: 3 }, { w: 4, h: 3 }, { w: 6, h: 4 }]
     },
+     {
+      id: "billboard", te: "బిల్ బోర్డులు", line: "Hoardings that get noticed from a distance",
+      price: "Free help", photo: "billboard", alt: "Two people fixing a large outdoor board",
+      file: "BillBoards", name: "Billboards",
+      type: "help", requestName: "Bill Board",
+      desc: "Large-format hoardings and bill boards that get your brand noticed from a distance. Tell us what you need and our team will guide you."
+    },
     {
-      id: "shopboard", file: "ShopBoards", name: "Shop Boards", tone: "lav",
-      layout: "RightDesign", image: "Src/Services/ShopBoards/ShopBoards_Card.png",
-      type: "help", pill: "Get free help", requestName: "Shop Board",
+      id: "shopboard", file: "ShopBoards", name: "Shop Boards",
+      type: "help", requestName: "Shop Board",
       desc: "Eye-catching shop name boards — designed, printed and installed by our team. Tell us what you need and we'll guide you."
     }
   ];
   services.forEach((s) => (s.images = imagesFor(s.file)));
 
-  // ---------- Card illustrations ----------
-  const ART = {
-    // flex: `<svg viewBox="0 0 220 150" fill="none">
-    //   <defs><clipPath id="ndSheet"><path d="M34 58h132l42 86H70z"/></clipPath></defs>
-    //   <rect x="14" y="14" width="168" height="48" rx="14" fill="#111827"/>
-    //   <rect x="26" y="24" width="120" height="10" rx="5" fill="#374151"/>
-    //   <circle cx="162" cy="30" r="6" fill="#22c55e"/>
-    //   <rect x="22" y="52" width="152" height="10" rx="5" fill="#4b5563"/>
-    //   <path d="M34 58h132l42 86H70z" fill="#fff"/>
-    //   <g clip-path="url(#ndSheet)">
-    //     <path d="M40 58h26l60 90H96z" fill="#7c3aed"/>
-    //     <path d="M66 58h24l62 90h-26z" fill="#ec4899"/>
-    //     <path d="M90 58h24l64 90h-26z" fill="#f97316"/>
-    //     <path d="M114 58h22l62 90h-24z" fill="#facc15"/>
-    //     <path d="M136 58h30l40 90h-8z" fill="#a855f7"/>
-    //   </g>
-    //   <path d="M34 58h132l42 86H70z" stroke="#e5e7eb" stroke-width="1.5"/>
-    // </svg>`,
-    billboard: `<svg viewBox="0 0 80 80" fill="none">
-      <rect x="37" y="46" width="6" height="26" fill="#374151"/>
-      <rect x="26" y="70" width="28" height="5" rx="2.5" fill="#374151"/>
-      <rect x="6" y="12" width="68" height="38" rx="4" fill="#1f2937"/>
-      <rect x="10" y="16" width="60" height="30" rx="2" fill="#fb923c"/>
-      <path d="M10 46 70 16v30z" fill="#f97316"/>
-      <rect x="16" y="22" width="26" height="4" rx="2" fill="#fff" opacity=".85"/>
-      <rect x="16" y="29" width="18" height="3" rx="1.5" fill="#fff" opacity=".6"/>
-    </svg>`,
-    cards: `<svg viewBox="0 0 80 80" fill="none">
-      <rect x="10" y="34" width="52" height="32" rx="4" fill="#d1d5db" transform="rotate(-14 36 50)"/>
-      <rect x="14" y="28" width="52" height="32" rx="4" fill="#9d174d" transform="rotate(-7 40 44)"/>
-      <g transform="rotate(-2 44 40)">
-        <rect x="18" y="22" width="52" height="32" rx="4" fill="#fff" stroke="#e5e7eb"/>
-        <rect x="18" y="22" width="14" height="32" rx="4" fill="#be185d"/>
-        <rect x="38" y="30" width="24" height="4" rx="2" fill="#111827"/>
-        <rect x="38" y="38" width="18" height="3" rx="1.5" fill="#9ca3af"/>
-        <rect x="38" y="44" width="22" height="3" rx="1.5" fill="#9ca3af"/>
-      </g>
-    </svg>`,
-    sunboard: `<svg viewBox="0 0 80 80" fill="none">
-      <rect x="6" y="18" width="68" height="46" rx="5" fill="#7c2d12"/>
-      <rect x="9" y="21" width="62" height="40" rx="3" fill="#ea580c"/>
-      <text x="40" y="38" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="800" fill="#fde68a">SUN</text>
-      <text x="40" y="53" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="800" fill="#fde68a">BOARD</text>
-    </svg>`,
-    standee: `<svg viewBox="0 0 80 80" fill="none">
-      <rect x="22" y="6" width="36" height="4" rx="2" fill="#1e3a8a"/>
-      <rect x="25" y="10" width="30" height="54" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.6"/>
-      <path d="M28 58 52 18" stroke="#fff" stroke-width="4" opacity=".9"/>
-      <rect x="30" y="16" width="16" height="3" rx="1.5" fill="#1e3a8a" opacity=".5"/>
-      <rect x="18" y="64" width="44" height="7" rx="3.5" fill="#1e3a8a"/>
-      <path d="M24 71v4M56 71v4" stroke="#1e3a8a" stroke-width="2.5" stroke-linecap="round"/>
-    </svg>`,
-    poster: `<svg viewBox="0 0 80 80" fill="none">
-      <rect x="17" y="6" width="46" height="64" rx="3" fill="#fff" stroke="#e5e7eb" stroke-width="1.5"/>
-      <rect x="21" y="10" width="38" height="56" fill="#f97316"/>
-      <path d="M21 66 34 42l8 11 8-14 9 27z" fill="#6d28d9"/>
-      <circle cx="49" cy="22" r="5" fill="#fde68a"/>
-      <circle cx="40" cy="4" r="2.5" fill="#9ca3af"/>
-    </svg>`,
-    vinyl: `<svg viewBox="0 0 80 80" fill="none">
-      <circle cx="40" cy="40" r="32" fill="#fff" stroke="#fecdd3" stroke-width="2"/>
-      <path d="M58 64a32 32 0 0 0 14-24H58z" fill="#fecdd3"/>
-      <path d="M58 40h14L58 64z" fill="#f1f5f9" stroke="#e2e8f0"/>
-      <text x="38" y="32" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="9.5" font-weight="800" fill="#dc2626">YOUR</text>
-      <text x="38" y="43" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="9.5" font-weight="800" fill="#dc2626">DESIGN</text>
-      <text x="38" y="54" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="9.5" font-weight="800" fill="#dc2626">HERE</text>
-    </svg>`,
-    shopboard: `<svg viewBox="0 0 80 80" fill="none">
-      <rect x="6" y="10" width="68" height="20" rx="3" fill="#0f766e"/>
-      <text x="40" y="24" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="10" font-weight="800" fill="#fff" letter-spacing="1">YOUR SHOP</text>
-      <path d="M8 30h64l-4 8H12z" fill="#f59e0b"/>
-      <path d="M16 30h8l-2 8h-8zM32 30h8l-1 8h-8zM48 30h8l1 8h-8zM64 30h6l-2 8h-6z" fill="#fff" opacity=".7"/>
-      <rect x="12" y="38" width="56" height="34" fill="#e5e7eb"/>
-      <rect x="17" y="44" width="18" height="28" fill="#93c5fd"/>
-      <rect x="41" y="44" width="22" height="16" fill="#93c5fd"/>
-    </svg>`
-  };
-
-  const ARROW = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-
-  // "Starts at just ₹99" → small lead text + big price
-  const pillText = (t) => {
-    const m = t.match(/^(.*?)\s*(₹[\d,]+)(.*)$/);
-    return m
-      ? `<span class="svc-card__pill-lead">${m[1]}</span><b>${m[2]}</b>${m[3]}`
-      : `<span class="svc-card__pill-lead">${t}</span>`;
-  };
-  const cardArt = (s) => (s.image ? `<img src="${s.image}" alt="${s.name.trim()} in Kakinada" width="480" height="480" loading="lazy" decoding="async">` : ART[s.id] || "");
-
-  // ---------- Render cards ----------
-  const grid = document.getElementById("servicesGrid");
-  grid.innerHTML = services
-    .map(
-      (s) => `
-      <button type="button" class="svc-card svc-card--${s.tone}${s.featured ? " svc-card--featured" : ""}${s.layout ? " " + s.layout : ""}" data-svc="${s.id}" aria-haspopup="dialog">
-        <span class="svc-card__inner">
-          <span class="svc-card__art" aria-hidden="true">${cardArt(s)}</span>
-          <span class="svc-card__body">
-            <span class="svc-card__title">${s.name.trim()}${s.sub ? `<small>${s.sub}</small>` : ""}</span>
-            <span class="svc-card__pill">
-              <span class="svc-card__pill-text">${pillText(s.pill)}</span>
-              <span class="svc-card__pill-arrow">${ARROW}</span>
-            </span>
-          </span>
-        </span>
-      </button>`
-    )
+  // ---------- Homepage: flex rate table (each price opens that exact order) ----------
+  const flex = services.find((s) => s.id === "flex");
+  const rupees = window.ND_OFFER.rupees;
+  document.getElementById("rateHead").innerHTML =
+    `<tr><th scope="col">Size in feet</th>${flex.qualities.map((q) => `<th scope="col">${q.label.replace(" Flex", "")}</th>`).join("")}</tr>`;
+  document.getElementById("rateBody").innerHTML = flex.sizes
+    .map((s, i) => `<tr><th scope="row">${s.w} × ${s.h}</th>${flex.qualities
+      .map((q) => `<td><button type="button" data-svc-open="flex" data-size="${i}" data-quality="${q.id}" aria-label="${s.w} by ${s.h} feet, ${q.label}, ${rupees(s.prices[q.id])}">${rupees(s.prices[q.id])}</button></td>`)
+      .join("")}</tr>`)
     .join("");
-  grid.removeAttribute("aria-busy");
-  grid.querySelectorAll(".svc-card__art img").forEach((img) => skeletonImage(img));
+
+  // ---------- Homepage: service list with a photo that follows the row you point at ----------
+  const list = document.getElementById("serviceList");
+  const view = document.getElementById("serviceView");
+  const listed = services.filter((s) => s.line);
+  const rowHTML = (s, attrs, tag = "button") => `
+    <li><${tag} class="row" ${attrs}>
+      <img src="Src/Home/${s.photo}.webp" alt="" width="160" height="160" loading="lazy" decoding="async">
+      <span class="row__name">${escapeHTML(s.name)} <span lang="te">${s.te}</span></span>
+      <span class="row__line">${s.line}</span>
+      <span class="row__price">${s.price}</span>
+    </${tag}></li>`;
+  list.innerHTML =
+    listed.map((s, i) => rowHTML(s, `type="button" data-svc-open="${s.id}" data-row="${i}" aria-haspopup="dialog"`)).join("") +
+    rowHTML(
+      { name: "Something Else", te: "మీకు కావలసినట్టుగా", line: "Something else in mind? Send us the idea. We work on it.", price: "Ask us", photo: "custom" },
+      `href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Hello Nagarjuna Digitals, I need a customized print. ")}" target="_blank" rel="noopener" data-row="${listed.length}"`, "a");
+
+  const shots = [...listed.map((s) => [s.photo, s.alt]), ["custom", ""]];
+  view.innerHTML = shots.map(([p]) => `<img data-src="Src/Home/${p}.webp" alt="" decoding="async">`).join("");
+  const showShot = (i) => {
+    [...view.children].forEach((img, n) => {
+      if (n === i && img.dataset.src) { img.src = img.dataset.src; img.removeAttribute("data-src"); }
+      img.classList.toggle("is-on", n === i);
+    });
+    list.querySelectorAll(".row").forEach((r, n) => r.classList.toggle("is-on", n === i));
+  };
+  // the large photo exists only on wide screens; phones show a small one in each row
+  if (window.matchMedia("(min-width: 1000px)").matches) showShot(0);
+  window.matchMedia("(min-width: 1000px)").addEventListener("change", (e) => { if (e.matches) showShot(0); });
+  ["pointerover", "focusin"].forEach((ev) =>
+    list.addEventListener(ev, (e) => { const r = e.target.closest("[data-row]"); if (r && view.offsetWidth) showShot(Number(r.dataset.row)); }));
+
+  // ---------- Homepage: shop board light switch ----------
+  const boardSwitch = document.getElementById("boardSwitch");
+  boardSwitch.addEventListener("click", () => {
+    const on = boardSwitch.getAttribute("aria-checked") !== "true";
+    boardSwitch.setAttribute("aria-checked", String(on));
+    document.getElementById("boardCard").classList.toggle("is-off", !on);
+  });
 
   // ---------- Popup elements ----------
   const $ = (id) => document.getElementById(id);
   const modal = $("svcModal");
   const el = {
-    title: $("svcTitle"), crumb: $("svcCrumb"), desc: $("svcDesc"),
+    title: $("svcTitle"), crumb: $("svcCrumb"), desc: $("svcDesc"), features: $("svcFeatures"),
+    unit: $("svcPriceUnit"), sizeLabel: $("svcSizeLabel"), dHint: $("svcDesignHint"), bill: $("svcBill"),
+    coupon: $("svcCoupon"), couponText: $("svcCouponText"), couponBtn: $("svcCouponBtn"), was: $("svcWas"),
     modeOrder: $("svcModeOrder"), modeEnquiry: $("svcModeEnquiry"), modeHelp: $("svcModeHelp"),
     form: $("svcContactForm"), name: $("svcName"), notes: $("svcNotes"),
     price: $("svcPrice"), note: $("svcPriceNote"),
@@ -498,7 +404,8 @@ window.matchMedia("(max-width: 640px)").addEventListener("change", init);
     img: $("svcImg"), count: $("svcCount"), empty: $("svcImgEmpty"), thumbs: $("svcThumbs"), prev: $("svcPrev"), next: $("svcNext")
   };
 
-  const inr = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+  const OFFER = window.ND_OFFER;
+  const inr = OFFER.rupees;
   const num = (n) => (Number.isInteger(n) ? String(n) : String(+n.toFixed(2)));
 
   let state = null;
@@ -506,7 +413,8 @@ window.matchMedia("(max-width: 640px)").addEventListener("change", init);
   let galleryToken = 0;
 
   // ---------- Open / close ----------
-  function openService(id) {
+  // `pick` (optional) opens it with a size and quality already chosen
+  function openService(id, pick = {}) {
     const svc = services.find((s) => s.id === id);
     if (!svc) return;
     const cfg = { ...DEFAULTS, ...svc };
@@ -514,15 +422,19 @@ window.matchMedia("(max-width: 640px)").addEventListener("change", init);
 
     state = {
       svc, cfg, fullName,
-      size: 0, quality: cfg.qualities[0].id, qty: 1,
+      size: pick.size === "custom" ? "custom" : Number(pick.size) || 0,
+      quality: pick.quality || cfg.qualities[0].id, qty: 1,
       design: false, designs: 1,
-      help: { lighting: "With lighting", fixing: "Yes, need fixing" },
+      coupon: false, // never added by itself: the customer adds or removes it
+      help: { lighting: "Not sure", fixing: "Yes, need fixing" },
       images: [], img: 0
     };
 
     el.title.textContent = fullName;
     el.crumb.textContent = fullName;
     el.desc.textContent = svc.desc || "";
+    el.features.hidden = !svc.features;
+    el.features.innerHTML = (svc.features || []).map((f) => `<li>${f}</li>`).join("");
     el.name.value = "";
     el.notes.value = "";
 
@@ -531,6 +443,8 @@ window.matchMedia("(max-width: 640px)").addEventListener("change", init);
     el.modeHelp.hidden = cfg.type !== "help";
     el.form.hidden = cfg.type === "order";
 
+    el.coupon.hidden = cfg.type !== "order" || !OFFER.active;
+    el.was.textContent = "";
     if (cfg.type === "order") setupOrder(cfg);
     if (cfg.type === "enquiry") {
       el.offer.hidden = !cfg.offer;
@@ -565,14 +479,21 @@ window.matchMedia("(max-width: 640px)").addEventListener("change", init);
              Custom Size</button>`
         : "");
 
+    // packs (visiting cards) have nothing to choose but the quantity
+    [el.sizeLabel, el.sizes, el.qualityLabel, el.qualities].forEach((e) => (e.hidden = !!cfg.pack));
+    el.unit.textContent = cfg.pack ? `/ ${cfg.pack} ${cfg.packName}` : "/ piece";
+
     el.qualityLabel.textContent = cfg.qualityLabel;
     el.qualities.innerHTML = cfg.qualities
       .map((q) => `<button type="button" class="svc-chip" data-quality="${q.id}">${q.label}${q.tag ? ` <em>${q.tag}</em>` : ""}</button>`)
       .join("");
 
     const d = cfg.design;
+    el.dMrp.hidden = el.dOff.hidden = !!d.free;
+    el.dHint.textContent = d.free ? "Included with your standee at no extra charge" : "Optional · our designers create it for you";
+    el.dPrice.textContent = d.free ? "FREE" : inr(d.first);
+    if (d.free) return;
     el.dMrp.textContent = inr(d.mrp);
-    el.dPrice.textContent = inr(d.first);
     el.dOff.textContent = Math.round((1 - d.first / d.mrp) * 100) + "% OFF";
   }
 
@@ -592,10 +513,14 @@ window.matchMedia("(max-width: 640px)").addEventListener("change", init);
   }
 
   // Custom size: charged on the cheapest roll width that fits (either orientation)
+  // (byArea services are charged on the exact square feet instead)
   function customPrice(cfg, L, H, rate) {
     const u = cfg.unit;
     if (!(L > 0 && H > 0)) {
       return { price: null, sizeText: "Custom size", note: "Enter length and height to calculate your price." };
+    }
+    if (cfg.byArea) {
+      return { price: Math.round(L * H * rate * 100) / 100, sizeText: `${num(L)}×${num(H)} ${u}`, note: areaNote(cfg, L, H, rate) };
     }
     const cuts = [];
     cfg.rollWidths.forEach((roll) => {
@@ -618,8 +543,12 @@ window.matchMedia("(max-width: 640px)").addEventListener("change", init);
     };
   }
 
+  const areaNote = (cfg, w, h, rate) =>
+    `${num(w)} × ${num(h)} ${cfg.unit} = ${num(w * h)} sq.${cfg.unit} × ${inr(rate)}`;
+
   // 1st design ₹99, every extra design +₹50, capped at ₹500
   function designCost(d, n) {
+    if (d.free) return 0;
     return Math.min(d.max, d.first + d.extra * (n - 1));
   }
 
@@ -642,25 +571,31 @@ window.matchMedia("(max-width: 640px)").addEventListener("change", init);
       const s = cfg.sizes[state.size];
       price = sizePrice(cfg, s, state.quality);
       sizeText = s.label || `${s.w}×${s.h} ${cfg.unit}`;
-      note = `Price for 1 piece · ${quality.label}`;
+      note = cfg.pack ? `Minimum order: ${cfg.pack} ${cfg.packName}`
+        : cfg.byArea ? areaNote(cfg, s.w, s.h, cfg.customRate[state.quality])
+        : `Price for 1 piece · ${quality.label}`;
     }
 
     el.custom.hidden = state.size !== "custom";
     el.price.textContent = price == null ? "—" : inr(price);
     el.note.textContent = note;
-    el.qty.textContent = state.qty;
+    const count = state.qty * (cfg.pack || 1);
+    const countText = cfg.pack ? `${count.toLocaleString("en-IN")} ${cfg.packName}` : `${count} pc`;
+    el.qty.textContent = cfg.pack ? count.toLocaleString("en-IN") : count;
 
     // design add-on
     const d = cfg.design;
     const dCost = state.design ? designCost(d, state.designs) : 0;
-    el.dCount.hidden = !state.design;
+    el.dCount.hidden = !state.design || !!d.free;
     el.dQty.textContent = state.designs;
     el.dToggle.forEach((b) => {
       const on = (b.dataset.design === "yes") === state.design;
       b.classList.toggle("is-active", on);
       b.setAttribute("aria-checked", on);
     });
-    if (state.designs === 1) {
+    if (d.free) {
+      el.dBreak.textContent = "";
+    } else if (state.designs === 1) {
       el.dBreak.textContent = `1 design · ${inr(d.first)}  (each extra +${inr(d.extra)}, max ${inr(d.max)})`;
     } else if (d.first + d.extra * (state.designs - 1) >= d.max) {
       el.dBreak.textContent = `${state.designs} designs · ${inr(d.max)} max — no extra charge for more`;
@@ -670,12 +605,27 @@ window.matchMedia("(max-width: 640px)").addEventListener("change", init);
 
     // totals
     const print = price == null ? null : price * state.qty;
-    const total = print == null ? null : print + dCost;
+    const total = print == null ? null : print + dCost; // before the coupon
+    const saving = state.coupon && total != null ? OFFER.discount(total) : 0;
+    const toPay = total == null ? null : Math.round((total - saving) * 100) / 100;
     const designText = state.design ? ` + ${state.designs} design${state.designs > 1 ? "s" : ""}` : "";
-    el.summary.textContent = `${sizeText} · ${quality.label} · ${state.qty} pc${designText}`;
-    el.total.textContent = total == null ? "—" : inr(total);
-    el.total.classList.remove("is-text");
-    el.totalNote.textContent = state.design ? `Includes ${inr(dCost)} design` : "Printing only · design optional";
+    el.summary.textContent = (cfg.pack ? countText : `${sizeText} · ${quality.label} · ${countText}`) + designText;
+    el.total.textContent = toPay == null ? "—" : inr(toPay);
+    el.was.textContent = saving ? inr(total) : "";
+    el.total.parentElement.classList.remove("is-text");
+    el.totalNote.textContent = d.free ? "Flex, stand and design included"
+      : state.design ? `Includes ${inr(dCost)} design` : "Printing only · design optional";
+    updateCoupon(total, saving);
+
+    // the bill, line by line
+    const rows = total == null ? [] : [
+      [cfg.pack ? countText : `${sizeText} × ${state.qty}`, inr(print)],
+      ["Design", d.free ? "Free" : state.design ? inr(dCost) : "Not added"],
+      ...(saving ? [[`Coupon ${OFFER.code} (${OFFER.percent}% off)`, `−${inr(saving)}`]] : []),
+      ["Total", inr(toPay)]
+    ];
+    el.bill.hidden = !rows.length;
+    el.bill.innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
 
     markActive(el.sizes, "size", String(state.size));
     markActive(el.qualities, "quality", state.quality);
@@ -684,10 +634,12 @@ window.matchMedia("(max-width: 640px)").addEventListener("change", init);
       setCta(null, "Order on WhatsApp");
     } else {
       const sizeShort = sizeText.replace(/\s*(in|ft|inches|feet)$/i, "");   // "2×3 in" → "2×3"
-      const printLine = state.qty > 1
+      const printLine = cfg.pack ? `Print Price: ${inr(print)}` : state.qty > 1
         ? `${sizeShort} Print Price: ${inr(price)} × ${state.qty} = ${inr(print)}`
         : `${sizeShort} Print Price: ${inr(price)}`;
-      const designLines = state.design
+      const designLines = d.free
+        ? (state.design ? `Design: Yes, needed (free with this order)` : `Design: Not needed (I have my own design)`)
+        : state.design
         ? `Design: Yes, needed (${state.designs} design${state.designs > 1 ? "s" : ""})\n` +
           `Design Price Included: Yes (${inr(dCost)})`
         : `Design: Not needed (I have my own design)\n` +
@@ -696,17 +648,35 @@ window.matchMedia("(max-width: 640px)").addEventListener("change", init);
         `Hello Nagarjuna Digitals, I would like to order:`,
         ``,
         `Service: ${state.fullName}`,
-        `Size: ${sizeText}`,
-        `${cfg.qualityLabel}: ${quality.label}`,
-        `Quantity: ${state.qty}`,
+        ...(cfg.pack ? [] : [`Size: ${sizeText}`, `${cfg.qualityLabel.replace(/ \(.*/, "")}: ${quality.label}`]),
+        `Quantity: ${cfg.pack ? countText : count}`,
         printLine,
         ``,
         designLines,
         ``,
-        `*Estimated Total: ${inr(total)}*`
+        ...(saving ? [
+          `Order Total: ${inr(total)}`,
+          `${OFFER.code} Code Applied (${OFFER.percent}% OFF): -${inr(saving)}`,
+          `*Final Total: ${inr(toPay)}*`
+        ] : [`*Estimated Total: ${inr(total)}*`])
       ].join("\n");
       setCta(msg, "Order on WhatsApp");
     }
+  }
+
+  // Coupon row above the total
+  function updateCoupon(total, saving) {
+    const { code, percent, minOrder, maxDiscount } = OFFER;
+    const short = total != null && total < minOrder;
+    const more = short ? `Add ${inr(minOrder - total)} more to use it` : "";
+    el.coupon.classList.toggle("is-on", saving > 0);
+    el.couponText.innerHTML = saving
+      ? `<b>${code} applied</b> You save ${inr(saving)}${saving === maxDiscount ? " (maximum)" : ""}`
+      : state.coupon && short ? `<b>${code} needs ${inr(minOrder)}</b> ${more}`
+      : `<b>${percent}% OFF with ${code}</b> ${short ? more : "15th anniversary offer"}`;
+    el.couponBtn.textContent = state.coupon ? "Remove" : `Add ${code}`;
+    el.couponBtn.setAttribute("aria-label", state.coupon ? `Remove coupon ${code}` : `Add coupon ${code}`);
+    el.couponBtn.disabled = !state.coupon && (total == null || short);
   }
 
   function contactLines() {
@@ -720,7 +690,7 @@ window.matchMedia("(max-width: 640px)").addEventListener("change", init);
     const { cfg } = state;
     el.summary.textContent = "Enquiry · reply on WhatsApp";
     el.total.textContent = cfg.offer ? `From ${cfg.offer.price}` : "Best price";
-    el.total.classList.toggle("is-text", !cfg.offer);
+    el.total.parentElement.classList.toggle("is-text", !cfg.offer);
     el.totalNote.textContent = "Custom prices shared by our team";
     const msg =
       `Hello Nagarjuna Digitals,\n\n` +
@@ -735,7 +705,7 @@ window.matchMedia("(max-width: 640px)").addEventListener("change", init);
     el.helpGroups.forEach((g) => markActive(g, "value", state.help[g.dataset.help]));
     el.summary.textContent = "Free help request";
     el.total.textContent = "Call back in 30 min";
-    el.total.classList.add("is-text");
+    el.total.parentElement.classList.add("is-text");
     el.totalNote.textContent = "Based on team availability";
     const msg =
       `Hello Nagarjuna Digitals,\n\n` +
@@ -831,16 +801,13 @@ window.matchMedia("(max-width: 640px)").addEventListener("change", init);
   }
 
   // ---------- Events ----------
-  grid.addEventListener("click", (e) => {
-    const card = e.target.closest("[data-svc]");
-    if (card) openService(card.dataset.svc);
-  });
   // Buttons anywhere on the page: data-svc-open="flex" opens that service's popup
+  // (add data-size="1" data-quality="star" to choose an option too)
   document.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-svc-open]");
     if (!btn) return;
     e.preventDefault();
-    openService(btn.dataset.svcOpen);
+    openService(btn.dataset.svcOpen, { size: btn.dataset.size, quality: btn.dataset.quality });
   });
 
   el.sizes.addEventListener("click", (e) => {
@@ -868,6 +835,8 @@ window.matchMedia("(max-width: 640px)").addEventListener("change", init);
   el.dToggle.forEach((b) =>
     b.addEventListener("click", () => { state.design = b.dataset.design === "yes"; update(); })
   );
+  el.couponBtn.addEventListener("click", () => { state.coupon = !state.coupon; update(); });
+
   el.dMinus.addEventListener("click", () => { state.designs = Math.max(1, state.designs - 1); update(); });
   el.dPlus.addEventListener("click", () => { state.designs = Math.min(50, state.designs + 1); update(); });
 
@@ -895,6 +864,7 @@ window.matchMedia("(max-width: 640px)").addEventListener("change", init);
   document.addEventListener("keydown", (e) => {
     if (!modal.classList.contains("is-open")) return;
     if (e.key === "Escape") closeService();
+    if (e.key === "Tab") keepFocusIn(modal.querySelector(".svc-modal__dialog"), e);
     const typing = e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA";
     if (e.key === "ArrowRight" && !typing) browse(state.img + 1);
     if (e.key === "ArrowLeft" && !typing) browse(state.img - 1);
@@ -902,261 +872,179 @@ window.matchMedia("(max-width: 640px)").addEventListener("change", init);
 })();
 
 // =========================================================
-// OUR WORK  (photo strip: auto-scrolls right → left, drag / swipe / arrows)
+// OUR WORK: photo wall + full-size viewer
 // =========================================================
 (function () {
-  const viewport = document.getElementById("workViewport");
-  const track = document.getElementById("workTrack");
-  if (!viewport || !track) return;
+  const wall = document.getElementById("workWall");
+  const viewer = document.getElementById("viewer");
+  if (!wall || !viewer) return;
 
-  // Photos in Src/OurWork. List ONLY the files that exist (missing files cause errors
-  // and slow the page). Add a line for each new photo, e.g. ProofOfWork2.webp.
-  // Add a caption by filling in `title` (leave it "" for no caption).
-  const PHOTOS = [
-    { src: "Src/OurWork/ProofOfWork1.webp", title: "" },
-    { src: "Src/OurWork/ProofOfWork2.webp", title: "" },
-     { src: "Src/OurWork/ProofOfWork3.webp", title: "" },
-      { src: "Src/OurWork/ProofOfWork4.webp", title: "" },
-         { src: "Src/OurWork/ProofOfWork5.webp", title: "" },
-      { src: "Src/OurWork/ProofOfWork6.webp", title: "" },
-         { src: "Src/OurWork/ProofOfWork7.webp", title: "" },
-      { src: "Src/OurWork/ProofOfWork8.webp", title: "" },
-    { src: "Src/OurWork/ProofOfWork9.webp", title: "" }
+  // Four columns, top to bottom (phones show two). To add a photo: put the full picture in
+  // Src/OurWork, a copy about 640px wide in Src/Home, and add a line to the shortest column.
+  const WORK = [
+    [
+      { img: "../Services/SunBoards/SunBoardsServiceImg1", small: "work10", w: 640, h: 969, text: "Life-size sun board cut-out" },
+      { img: "../Services/ShopBoards/ShopBoardsServiceImg2", small: "work14", w: 640, h: 640, text: "Backlit menu boards for a café" }
+    ],
+    [
+      { img: "ProofOfWork3", small: "work3", w: 640, h: 757, text: "Sale board outside a store" },
+      { img: "../Services/FlexPrinting/FlexPrintingServiceImg4", small: "work12", w: 572, h: 810, text: "Photo frame standee for a marathon" }
+    ],
+    [
+      { img: "../Services/FlexPrinting/FlexPrintingServiceImg6", small: "work11", w: 640, h: 960, text: "Haldi ceremony welcome board" },
+      { img: "../Services/VinylPrinting/VinylPrintingServiceImg2", small: "work13", w: 600, h: 580, text: "Vinyl graphics across a wall" }
+    ],
+    [
+      { img: "ProofOfWork1", small: "work1", w: 640, h: 853, text: "Roll-up standee for a health talk" },
+      { img: "ProofOfWork8", small: "work8", w: 640, h: 648, text: "Festive offer cut-out" }
+    ]
   ];
-  // repeat the photos so one set is always wider than the screen
-  const WORK = [];
-  while (WORK.length < 9) WORK.push(...PHOTOS);
+  const all = WORK.flat();
+  const col = (c) => `<div class="wall__col">${c.map((p) => `
+    <button type="button" class="shot" data-n="${all.indexOf(p)}">
+      <span class="shot__frame"><img src="Src/Home/${p.small}.webp" alt="" width="${p.w}" height="${p.h}" loading="lazy" decoding="async"></span>
+      <span class="shot__text">${escapeHTML(p.text)}</span>
+    </button>`).join("")}</div>`;
+  wall.innerHTML = `<div class="wall__half">${col(WORK[0])}${col(WORK[1])}</div><div class="wall__half">${col(WORK[2])}${col(WORK[3])}</div>`;
 
-  const SPEED = 40;          // auto-scroll speed in pixels per second
-  const RESUME_AFTER = 2500; // ms to wait after the customer drags / swipes
+  // photos roll out like a fresh print, once, as they come into view
+  if (!reduceMotion && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver((en) => en.forEach((v) => { if (v.isIntersecting) { v.target.classList.add("is-out"); io.unobserve(v.target); } }), { rootMargin: "0px 0px -8% 0px" });
+    wall.querySelectorAll(".shot__frame").forEach((f) => { f.classList.add("prints"); io.observe(f.parentElement); });
+  }
 
-  // colourful placeholders (shown until the photo exists)
-  const PLACEHOLDERS = [
-    "linear-gradient(135deg,#1a73e8,#6366f1)",
-    "linear-gradient(135deg,#ec4899,#f97316)",
-    "linear-gradient(135deg,#06b6d4,#3b82f6)",
-    "linear-gradient(135deg,#f59e0b,#ef4444)",
-    "linear-gradient(135deg,#8b5cf6,#ec4899)",
-    "linear-gradient(135deg,#10b981,#06b6d4)"
-  ];
-  const DOTS = ["#06b6d4", "#ec4899", "#facc15", "#1a73e8"];
-  const PHOTO_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H5V5h14zm-5.1-6.6-2.9 3.7-2-2.4L6 17h12z"/></svg>`;
-
-  const file = (src) => src.split("/").pop();
-  const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-
-  // Render the set twice so the strip can loop forever
-  const itemHTML = (w, i, clone) => `
-    <figure class="work__item" style="--ph:${PLACEHOLDERS[i % PLACEHOLDERS.length]};--dot:${DOTS[i % DOTS.length]}"${clone ? ' aria-hidden="true"' : ""} data-file="${file(w.src)}">
-      <img src="${w.src}" alt="${w.title ? esc(w.title) : `Nagarjuna Digitals printing work in Kakinada, sample ${(i % PHOTOS.length) + 1}`}" width="300" height="380" loading="lazy" decoding="async" draggable="false">
-      ${w.title ? `<figcaption><i></i>${esc(w.title)}</figcaption>` : ""}
-    </figure>`;
-  track.innerHTML =
-    WORK.map((w, i) => itemHTML(w, i, false)).join("") +
-    WORK.map((w, i) => itemHTML(w, i, true)).join("");
-
-  // Missing photo → nice placeholder with the file name to upload
-  track.querySelectorAll(".work__item img").forEach((img) => {
-    skeletonImage(img);
-    img.addEventListener("error", () => {
-      const fig = img.parentElement;
-      fig.classList.add("work__item--empty");
-      img.remove();
-      fig.insertAdjacentHTML("afterbegin", `${PHOTO_ICON}<span>Photo coming soon<small>${fig.dataset.file}</small></span>`);
-    }, { once: true });
+  // ---------- viewer ----------
+  const img = document.getElementById("viewerImg");
+  let at = 0;
+  function show(n) {
+    at = (n + all.length) % all.length;
+    img.src = `Src/OurWork/${all[at].img}.webp`;
+    img.alt = all[at].text;
+    document.getElementById("viewerText").textContent = all[at].text;
+    document.getElementById("viewerCount").textContent = `${at + 1} of ${all.length}`;
+  }
+  wall.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-n]");
+    if (!b) return;
+    show(Number(b.dataset.n));
+    viewer.showModal();
+    document.documentElement.style.overflow = "hidden";
   });
-
-  // ---------- motion ----------
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const playBtn = document.getElementById("workPlay");
-  let pos = 0;              // our scroll position (float)
-  let lastSet = 0;          // last value we wrote to scrollLeft
-  let lastT = null;
-  let paused = reduceMotion; // paused with the button
-  let hovering = false;
-  let visible = true;
-  let resumeAt = 0;
-  let anim = null;          // arrow-button animation
-  let drag = null;
-
-  // measure once (and again on resize) instead of on every animation frame
-  let periodW = 0, stepW = 0;
-  function measure() {
-    const items = track.children;
-    periodW = items[WORK.length].offsetLeft - items[0].offsetLeft; // width of one set
-    stepW = items[1].offsetLeft - items[0].offsetLeft;            // one card + gap
-  }
-  measure();
-  if ("ResizeObserver" in window) new ResizeObserver(measure).observe(viewport);
-  else window.addEventListener("resize", measure);
-  const period = () => periodW;
-  const step = () => stepW;
-
-  function wrap() {
-    const p = period();
-    if (p <= 0) return;
-    while (pos >= p) pos -= p;
-    while (pos < 0) pos += p;
-  }
-
-  function apply() {
-    viewport.scrollLeft = pos;
-    lastSet = viewport.scrollLeft;  // the browser may round the value; remember what it kept
-  }
-
-  function tick(t) {
-    const dt = lastT == null ? 0 : Math.min((t - lastT) / 1000, 0.05);
-    lastT = t;
-
-    // customer scrolled with touch / trackpad → follow them, then resume later
-    if (!drag && !anim && Math.abs(viewport.scrollLeft - lastSet) > 1.5) {
-      pos = viewport.scrollLeft;
-      resumeAt = performance.now() + RESUME_AFTER;
-    }
-
-    if (anim) {
-      const k = Math.min((t - anim.start) / anim.dur, 1);
-      const ease = 1 - Math.pow(1 - k, 3);
-      pos = anim.from + (anim.to - anim.from) * ease;
-      if (k === 1) { anim = null; wrap(); }
-      apply();
-    } else if (!drag && !paused && !hovering && visible && performance.now() > resumeAt) {
-      pos += SPEED * dt;
-      wrap();
-      apply();
-    } else if (!drag) {
-      wrap();
-      if (Math.abs(viewport.scrollLeft - pos) > 1.5) apply();
-    }
-    requestAnimationFrame(tick);
-  }
-  requestAnimationFrame(tick);
-
-  function nudge(dir) {
-    const s = step();
-    if (dir < 0 && pos < s) pos += period();
-    anim = { from: pos, to: pos + dir * s, start: performance.now(), dur: 500 };
-    resumeAt = performance.now() + RESUME_AFTER;
-  }
-
-  document.getElementById("workPrev").addEventListener("click", () => nudge(-1));
-  document.getElementById("workNext").addEventListener("click", () => nudge(1));
-
-  function setPaused(p) {
-    paused = p;
-    playBtn.setAttribute("aria-pressed", String(p));
-    playBtn.setAttribute("aria-label", p ? "Play scrolling" : "Pause scrolling");
-  }
-  setPaused(paused);
-  playBtn.addEventListener("click", () => setPaused(!paused));
-
-  // pause while the mouse is over the photos (desktop)
-  viewport.addEventListener("mouseenter", () => (hovering = true));
-  viewport.addEventListener("mouseleave", () => (hovering = false));
-
-  // keyboard: ← → when the strip is focused
-  viewport.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowRight") { e.preventDefault(); nudge(1); }
-    if (e.key === "ArrowLeft") { e.preventDefault(); nudge(-1); }
+  viewer.addEventListener("close", () => { document.documentElement.style.overflow = ""; img.removeAttribute("src"); });
+  viewer.querySelector(".viewer__btn--prev").addEventListener("click", () => show(at - 1));
+  viewer.querySelector(".viewer__btn--next").addEventListener("click", () => show(at + 1));
+  viewer.querySelector(".viewer__btn--close").addEventListener("click", () => viewer.close());
+  viewer.addEventListener("click", (e) => { if (e.target === viewer || e.target.tagName === "FIGURE") viewer.close(); });
+  viewer.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") show(at + 1);
+    if (e.key === "ArrowLeft") show(at - 1);
   });
-
-  // mouse drag (touch uses the browser's own swipe scrolling)
-  viewport.addEventListener("pointerdown", (e) => {
-    if (e.pointerType !== "mouse" || e.button !== 0) return;
-    anim = null;
-    drag = { x: e.clientX, start: pos, moved: false };
-    viewport.setPointerCapture(e.pointerId);
-  });
-  viewport.addEventListener("pointermove", (e) => {
-    if (!drag) return;
-    const dx = e.clientX - drag.x;
-    if (Math.abs(dx) > 4) { drag.moved = true; viewport.classList.add("is-dragging"); }
-    pos = drag.start - dx;
-    wrap();
-    apply();
-  });
-  const endDrag = () => {
-    if (!drag) return;
-    drag = null;
-    viewport.classList.remove("is-dragging");
-    resumeAt = performance.now() + RESUME_AFTER;
-  };
-  viewport.addEventListener("pointerup", endDrag);
-  viewport.addEventListener("pointercancel", endDrag);
-
-  // only animate while the section is on screen
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; }).observe(viewport);
-  }
+  // swipe on phones (the arrows do the same)
+  let x0 = null;
+  viewer.addEventListener("touchstart", (e) => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+  viewer.addEventListener("touchend", (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) show(at + (dx < 0 ? 1 : -1));
+    x0 = null;
+  }, { passive: true });
 })();
 
 // =========================================================
-// HEADER + HERO + TRUST
+// CONTACT: writes the WhatsApp message while the customer chooses
+// =========================================================
+(function () {
+  const form = document.getElementById("orderForm");
+  if (!form) return;
+  const NEEDS = ["Flex banner", "Shop board", "Visiting cards", "Posters or stickers", "Standee", "Something else"];
+  const notes = document.getElementById("orderNotes");
+  const send = document.getElementById("orderSend");
+  document.getElementById("orderPicks").innerHTML = NEEDS
+    .map((n, i) => `<label><input type="radio" name="need" value="${n}"${i ? "" : " checked"}><span>${n}</span></label>`)
+    .join("");
+
+  function write() {
+    const need = form.elements.need.value;
+    const extra = notes.value.trim();
+    const what = need === "Something else" ? "I need something printed" : `I need: ${need}`;
+    const msg = `Hi Nagarjuna Digitals, ${what}.${extra ? ` ${extra}` : ""} Please share the price.`;
+    document.getElementById("orderText").textContent = msg;
+    send.href = `https://wa.me/919063933933?text=${encodeURIComponent(msg)}`;
+  }
+  form.addEventListener("input", write);
+  form.addEventListener("submit", (e) => e.preventDefault());
+  write();
+
+  // load the map only when the section is close
+  const map = document.querySelector("#visitMap iframe");
+  const load = () => { map.src = map.dataset.src; };
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((en, io) => { if (en[0].isIntersecting) { io.disconnect(); load(); } }, { rootMargin: "400px" }).observe(form);
+  } else load();
+})();
+
+// =========================================================
+// HEADER + MENU + STICKY PILL
 // =========================================================
 (function () {
   const header = document.querySelector(".site-header");
   const nav = document.getElementById("siteNav");
   const toggle = document.getElementById("navToggle");
+  const pill = document.getElementById("stickyPill");
+  const contact = document.getElementById("contact");
   if (!header || !nav || !toggle) return;
 
-  // shadow under the header once the page scrolls
-  const onScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 8);
-  onScroll();
-  window.addEventListener("scroll", onScroll, { passive: true });
-
-  // mobile menu
-  const setMenu = (open) => {
+  // phone menu: full screen under the header, the page behind it is switched off
+  const behind = [document.getElementById("main"), document.querySelector(".site-footer"), pill];
+  const isOpen = () => nav.classList.contains("is-open");
+  function setMenu(open) {
+    if (open === isOpen()) return;
+    if (open) nav.style.setProperty("--top", header.getBoundingClientRect().bottom + "px");
     nav.classList.toggle("is-open", open);
     toggle.setAttribute("aria-expanded", String(open));
     toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-  };
-  toggle.addEventListener("click", () => setMenu(!nav.classList.contains("is-open")));
+    document.documentElement.style.overflow = open ? "hidden" : "";
+    behind.forEach((el) => { if (el) el.inert = open; });
+  }
+  toggle.addEventListener("click", () => setMenu(!isOpen()));
   nav.addEventListener("click", (e) => { if (e.target.closest("a, button")) setMenu(false); });
-  document.addEventListener("click", (e) => { if (!header.contains(e.target)) setMenu(false); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen()) { setMenu(false); toggle.focus(); } });
+  window.matchMedia("(min-width: 1000px)").addEventListener("change", () => setMenu(false));
 
   // Home / logo / "Back to top": glide smoothly to the top
   document.querySelectorAll("[data-scroll-top]").forEach((a) =>
     a.addEventListener("click", (e) => {
       e.preventDefault();
       setMenu(false);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
       if (location.hash) history.replaceState(null, "", location.pathname + location.search);
     })
   );
 
-  // highlight the nav link of the section on screen (Home until Services is reached)
-  const links = [...nav.querySelectorAll('a[href^="#"]')];
-  const sections = links
-    .map((a) => ({ a, el: document.querySelector(a.getAttribute("href")) }))
-    .filter((x) => x.el);
+  // on scroll: header line, current menu link, and the pill (hidden over the hero and the contact section)
+  const links = [...nav.querySelectorAll('.site-nav__links a[href^="#"]')];
+  const sections = links.map((a) => ({ a, el: document.querySelector(a.getAttribute("href")) })).filter((x) => x.el);
   let ticking = false;
-  function markActive() {
+  function update() {
     ticking = false;
-    const line = window.scrollY + window.innerHeight * 0.35;
+    const line = window.innerHeight * 0.35;
+    header.classList.toggle("is-scrolled", window.scrollY > 8);
     let current = sections[0];
-    sections.forEach((x) => { if (x.el.getBoundingClientRect().top + window.scrollY <= line) current = x; });
-    if (window.scrollY < 40) current = sections[0];
-    links.forEach((a) => a.classList.toggle("is-active", a === current.a));
+    if (window.scrollY > 40) sections.forEach((x) => { if (x.el.getBoundingClientRect().top <= line) current = x; });
+    links.forEach((a) => {
+      a.classList.toggle("is-active", a === current.a);
+      a === current.a ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current");
+    });
+    if (pill) pill.classList.toggle("is-hidden", window.scrollY < window.innerHeight * 0.5 || contact.getBoundingClientRect().top < window.innerHeight * 0.7);
   }
-  window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(markActive); } }, { passive: true });
-  window.addEventListener("resize", markActive);
-  markActive();
+  const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  window.addEventListener("scroll", queue, { passive: true });
+  window.addEventListener("resize", queue);
+  update();
 
   // footer year
-  const year = document.getElementById("footerYear");
-  if (year) year.textContent = new Date().getFullYear();
+  // the web font is requested without blocking the first paint, then switched on here
+  document.querySelector("link[data-font]").media = "all";
 
-  // trust checks tick in when the card comes into view
-  const trust = document.querySelector(".trust");
-  if (trust) {
-    if ("IntersectionObserver" in window) {
-      const io2 = new IntersectionObserver((entries, obs) => {
-        if (entries[0].isIntersecting) { trust.classList.add("is-visible"); obs.disconnect(); }
-      }, { threshold: 0.3 });
-      io2.observe(trust);
-    } else {
-      trust.classList.add("is-visible");
-    }
-  }
+  document.getElementById("footerYear").textContent = new Date().getFullYear();
 })();

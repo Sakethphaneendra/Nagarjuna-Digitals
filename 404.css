@@ -1,0 +1,50 @@
+/* The "page not found" page only. Colours, type and buttons come from style.css. */
+.lost { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--mist); }
+.lost__bar { padding: 14px var(--gutter); background: var(--paper); }
+.lost__bar .brand { display: inline-flex; }
+.lost__main { flex: 1; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: 24px clamp(32px, 5vw, 88px); width: 100%; max-width: 1440px; margin: 0 auto; padding: 32px var(--gutter) 48px; }
+
+/* the misprinted sheet */
+.misprint { --off: 1; position: relative; container-type: inline-size; aspect-ratio: 1.12; background: #fff; }
+/* crop marks at the corners, as on a real print sheet */
+.misprint::before { content: ""; position: absolute; inset: 14px; pointer-events: none;
+  background:
+    linear-gradient(var(--ink) 0 0) 0 22px / 16px 2px, linear-gradient(var(--ink) 0 0) 22px 0 / 2px 16px,
+    linear-gradient(var(--ink) 0 0) 100% 22px / 16px 2px, linear-gradient(var(--ink) 0 0) calc(100% - 22px) 0 / 2px 16px,
+    linear-gradient(var(--ink) 0 0) 0 calc(100% - 22px) / 16px 2px, linear-gradient(var(--ink) 0 0) 22px 100% / 2px 16px,
+    linear-gradient(var(--ink) 0 0) 100% calc(100% - 22px) / 16px 2px, linear-gradient(var(--ink) 0 0) calc(100% - 22px) 100% / 2px 16px;
+  background-repeat: no-repeat; }
+.misprint__num { position: absolute; inset: 0; font-size: 58cqw; font-weight: 800; font-stretch: 75%; line-height: 1; letter-spacing: -0.03em; }
+.ink { position: absolute; left: 0; right: 0; top: 10cqw; text-align: center; mix-blend-mode: multiply; transition: transform 0.7s var(--ease); }
+.ink--c { color: #00a9e0; transform: translate(calc(var(--off) * -3.6cqw), calc(var(--off) * -1.6cqw)) rotate(calc(var(--off) * -1.5deg)); }
+.ink--m { color: #e6007e; transform: translate(calc(var(--off) * 3cqw), calc(var(--off) * 1.2cqw)) rotate(calc(var(--off) * 1deg)); }
+.ink--y { color: #ffd400; transform: translate(calc(var(--off) * 0.4cqw), calc(var(--off) * 3.8cqw)); }
+.ink--k { color: var(--ink); transform: translate(calc(var(--off) * 1cqw), calc(var(--off) * -0.5cqw)); }
+.misprint.is-fixed { --off: 0; }
+
+.lost__leo { position: absolute; left: 50%; bottom: -3%; width: 45%; aspect-ratio: 1; margin-left: -22.5%; padding: 0; border: 0; border-radius: 40%; background: none; transform-origin: 50% 100%; animation: puzzled 4.5s ease-in-out infinite; }
+.lost__leo::before { content: ""; position: absolute; left: 14%; right: 12%; bottom: -1%; height: 7%; border-radius: 50%; background: rgba(11, 21, 55, 0.38); filter: blur(7px); }
+.lost__leo img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lost__leo-b, .is-fixed .lost__leo-a { opacity: 0; }
+.is-fixed .lost__leo-b { opacity: 1; }
+.lost__puzzled { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.lost__puzzled text { font: 800 27px var(--font); fill: var(--red); stroke: #fff; stroke-width: 4; paint-order: stroke; }
+.lost__puzzled text + text { font-size: 18px; }
+.is-fixed .lost__puzzled { display: none; }
+.is-fixed .lost__leo { animation: hooray 0.7s cubic-bezier(0.3, 0.7, 0.4, 1); }
+@keyframes puzzled { 0%, 12%, 100% { transform: rotate(-5deg); } 45%, 62% { transform: rotate(6deg); } }
+@keyframes hooray { 0% { transform: scale(1.06, 0.9); } 45% { transform: translateY(-15%); } 80% { transform: scale(1.04, 0.95); } }
+
+.lost h1 { margin-bottom: 20px; font-size: clamp(50px, 6.4vw, 98px); font-weight: 800; font-stretch: 75%; line-height: 0.88; letter-spacing: -0.012em; text-wrap: balance; }
+.lost__copy > p { max-width: 42ch; font-size: 19px; }
+.lost__path { margin-top: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.lost__links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 28px; }
+.btn--line { background: transparent; box-shadow: inset 0 0 0 2px var(--ink); color: var(--ink); }
+.lost__fix { min-height: 48px; padding: 4px 8px 0; border: 0; background: none; font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+@media (hover: hover) { .btn--line:hover { background: var(--ink); color: #fff; } .lost__fix:hover { color: var(--blue); } }
+
+@media (max-width: 860px) {
+  .lost__main { grid-template-columns: minmax(0, 1fr); align-content: start; padding-top: 20px; }
+  .misprint { width: 100%; max-width: 520px; }
+}
+@media (max-width: 640px) { .lost__main { gap: 28px; } .lost__links .btn { flex: 1 1 100%; } .misprint { aspect-ratio: 1.2; } .ink { top: 6cqw; } }

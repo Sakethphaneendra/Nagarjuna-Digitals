@@ -3,4 +3,4 @@ User-agent: *
 Allow: /
 
 # Replace YOUR-DOMAIN.com with the real website address before going live
-Sitemap: https://nagarjunadigitals.netlify.app/sitemap.xml
+Sitemap: https://ndflex.in/sitemap.xml

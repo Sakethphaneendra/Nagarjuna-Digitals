@@ -1,0 +1,5 @@
+# Project files that visitors have no reason to open: answer "404 Not Found".
+# (Any other unknown address already gets 404.html with a real 404 status from Netlify.)
+/docs/*       /404.html  404!
+/tests/*      /404.html  404!
+/.gitignore   /404.html  404!

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page not found | Nagarjuna Digitals</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#ffffff">
+    <!-- Addresses start with / so this page also works for /some/missing/page -->
+    <link rel="icon" href="/favicon.ico?v=2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Telugu:wdth,wght@75..125,300..800&display=swap">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/404.css">
+</head>
+
+<body class="lost">
+    <header class="lost__bar">
+        <a class="brand" href="/">
+            <img class="brand__logo" src="/Src/ND_Logo_128.png" alt="" width="48" height="48">
+            <span class="brand__text"><strong>Nagarjuna Digitals</strong><small lang="te">నాగార్జున డిజిటల్స్</small></span>
+        </a>
+    </header>
+
+    <main class="lost__main">
+        <!-- a sheet whose colours were printed out of line; "Fix the print" lines them up -->
+        <div class="misprint" id="misprint">
+            <p class="misprint__num" aria-hidden="true"><span class="ink ink--c">404</span><span class="ink ink--m">404</span><span class="ink ink--y">404</span><span class="ink ink--k">404</span></p>
+            <button class="lost__leo" id="lostLeo" type="button" aria-label="Leo, our office pet. Tap him">
+                <img class="lost__leo-a" src="/Src/Leo/Leo_hello.webp" alt="" width="480" height="480">
+                <img class="lost__leo-b" src="/Src/Leo/Leo_wink.webp" alt="" width="480" height="480">
+                <svg class="lost__puzzled" viewBox="0 0 100 100" aria-hidden="true"><path d="m25 29 15-6M60 17q8-5 16 1"/><text x="76" y="9">?</text><text x="92" y="22">?</text></svg>
+            </button>
+        </div>
+
+        <div class="lost__copy">
+            <h1>Oops! This print went missing.</h1>
+            <p>The page you're looking for couldn't be found. Let's get you back to Nagarjuna Digitals.</p>
+            <p class="lost__path" id="lostPath" hidden>You asked for <b></b></p>
+            <div class="lost__links">
+                <a class="btn btn--primary" href="/">Back to Homepage</a>
+                <a class="btn btn--line" href="/#contact">Contact Us</a>
+                <button class="lost__fix" type="button" id="lostFix" aria-pressed="false" hidden>Fix the print</button>
+            </div>
+            <p class="sr-only" id="lostSay" role="status"></p>
+        </div>
+    </main>
+
+    <script src="/404.js" defer></script>
+</body>
+
+</html>
