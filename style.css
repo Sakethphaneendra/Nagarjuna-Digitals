@@ -484,6 +484,22 @@ h3 [lang="te"] { display: block; margin-top: 0.35em; font-size: 0.42em; font-wei
 }
 
 /* =========================================================
+   QUESTIONS
+   ========================================================= */
+.faq { padding: 0 0 var(--section); }
+.faq__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 32px clamp(32px, 6vw, 104px); }
+.faq h2 { font-size: clamp(44px, 5.2vw, 80px); }
+.faq details { border-bottom: 2px solid var(--ink); }
+.faq details:first-child { border-top: 2px solid var(--ink); }
+.faq summary { display: flex; justify-content: space-between; gap: 16px; padding: 18px 0 14px; font-size: 20px; font-weight: 700; line-height: 1.3; cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; flex: 0 0 auto; font-size: 28px; line-height: 0.9; }
+.faq details[open] summary::after { content: "\2212"; }
+.faq details p { max-width: 60ch; padding-bottom: 20px; }
+@media (hover: hover) { .faq summary:hover { color: var(--blue); } }
+@media (max-width: 999px) { .faq__grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* =========================================================
    CONTACT
    ========================================================= */
 .contact { background: var(--blue); color: #fff; }

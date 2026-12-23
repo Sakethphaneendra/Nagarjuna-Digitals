@@ -1,19 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Replace YOUR-DOMAIN.com with the real website address before going live -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+
   <url>
     <loc>https://ndflex.in/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+
     <image:image>
       <image:loc>https://ndflex.in/Src/ND_Logo.webp</image:loc>
-      <image:title>Nagarjuna Digitals, flex printing in Kakinada</image:title>
+      <image:title>Nagarjuna Digitals - Flex Printing in Kakinada</image:title>
     </image:image>
+
     <image:image>
       <image:loc>https://ndflex.in/Src/Services/FlexPrinting/flex_serviceImage.png</image:loc>
-      <image:title>Flex printing machine at Nagarjuna Digitals, Kakinada</image:title>
+      <image:title>Professional Flex Printing Machine at Nagarjuna Digitals, Kakinada</image:title>
     </image:image>
+
   </url>
 </urlset>
