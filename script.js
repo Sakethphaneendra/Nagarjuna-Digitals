@@ -249,13 +249,15 @@ function starsHTML(rating) {
     design: { mrp: 249, first: 99, extra: 50, max: 500 }
   };
 
-  // Popup images: each service has its own folder in Src/Services, 4 images each
-  //   e.g. Src/Services/FlexPrinting/FlexPrintingServiceImg1.webp ... 4.webp
+  // Popup images: each service has its own folder in Src/Services, up to 10 images each
+  //   e.g. Src/Services/FlexPrinting/FlexPrintingServiceImg1.webp ... 10.webp
   // Missing files are skipped automatically.
   const IMAGE_FOLDER = "Src/Services";
-  const IMAGE_COUNT = 4;
+  const IMAGE_COUNT = 10;
+  const LEFT_OUT = ["BannersServiceImg5"]; // shows another print shop's name
   const imagesFor = (file) =>
-    Array.from({ length: IMAGE_COUNT }, (_, i) => `${IMAGE_FOLDER}/${file}/${file}ServiceImg${i + 1}.webp`);
+    Array.from({ length: IMAGE_COUNT }, (_, i) => `${IMAGE_FOLDER}/${file}/${file}ServiceImg${i + 1}.webp`)
+      .filter((src) => !LEFT_OUT.some((name) => src.includes(`/${name}.`)));
 
   // ---------- Services ----------
   // Homepage list: `te` is the Telugu name, `line` the short text, `price` what is shown on
