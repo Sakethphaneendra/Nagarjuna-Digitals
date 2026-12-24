@@ -44,6 +44,7 @@
 .hero__line:nth-child(2) { animation-delay: 0.16s; }
 @keyframes print-line { from { clip-path: inset(-10% 100% -20% -5%); } to { clip-path: inset(-10% -5% -20% -5%); } }
 
+.hero__fast { max-width: 400px; margin-top: 18px; }
 .hero__lead { max-width: 400px; margin-bottom: 24px; font-size: 19px; font-weight: 500; line-height: 1.45; text-wrap: pretty; }
 .hero__ctas { display: flex; flex-wrap: wrap; gap: 10px; }
 .hero .btn--primary { background: var(--cta); color: var(--cta-ink); }
@@ -183,6 +184,7 @@
   .rig { margin-bottom: -34px; }
   .leo { width: 31%; margin-left: -15.5%; }
   .leo__say { max-width: 172px; bottom: 40%; font-size: 17px; }
+  .hero__fast { max-width: none; margin-bottom: 40px; }
   .hero__lead { order: 3; max-width: none; margin: 0 calc(var(--gutter) * -1); padding: 54px var(--gutter) 8px; background: var(--floor); color: #fff; font-size: 18px; transition: background-color 0.6s ease; }
   .hero__visual { z-index: 1; order: 2; }
   .hero__facts { gap: 0 24px; min-height: 0; padding-top: 0; padding-bottom: 14px; }

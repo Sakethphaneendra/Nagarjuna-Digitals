@@ -191,19 +191,14 @@ function starsHTML(rating) {
   const DEFAULTS = {
     unit: "ft",              // shown as "2×3 ft"
     unitLabel: "Feets",     // shown on the size buttons
-    sizes: [
-      { w: 2, h: 3, prices: { normal: 99, star: 199 } },
-      { w: 4, h: 3, prices: { normal: 180, star: 360 } },
-      { w: 6, h: 4, prices: { normal: 360, star: 720 } }
-    ],
+    sizes: window.ND_FLEX.sizes(),   // prices: flex-prices.js
+    byWidth: true,           // choose the width first, then the length
     qualityLabel: "Flex Quality",
     qualities: [
       { id: "normal", label: "Normal Flex" },
       { id: "star", label: "Star Flex", tag: "Premium" }
     ],
     custom: true,                                   // show the "Custom Size" option
-    customRate: { normal: 15, star: 30, vinyl: 30 }, // price per sq. unit
-    rollWidths: [2, 3, 4, 6, 8, 10],                // available roll widths
     // Design add-on (or { free: true } when designing is included): 1st design ₹99, each extra design +₹50, never more than ₹500 in total
     design: { mrp: 249, first: 99, extra: 50, max: 500 }
   };
@@ -233,17 +228,12 @@ function starsHTML(rating) {
         { id: "normal", label: "Normal Flex" },
         { id: "star", label: "Star Flex", tag: "Premium" },
         { id: "vinyl", label: "Vinyl" }
-      ],
-      sizes: [
-        { w: 2, h: 3, prices: { normal: 99, star: 199, vinyl: 199 } },
-        { w: 4, h: 3, prices: { normal: 180, star: 360, vinyl: 360 } },
-        { w: 6, h: 4, prices: { normal: 360, star: 720, vinyl: 720 } }
       ]
     },
    
     {
       id: "banner", te: "బ్యానర్లు", line: "Outdoor banners with eyelets, ready to hang",
-      price: "From ₹99", photo: "banner", alt: "Printed entrance arch and banners at an event",
+      price: "From ₹100", photo: "banner", alt: "Printed entrance arch and banners at an event",
       file: "Banners", name: "Banners",
       type: "order",
       desc: "Weather-resistant outdoor banners with eyelets, ready to hang for sales, openings and events."
@@ -255,6 +245,7 @@ function starsHTML(rating) {
       type: "order",
       desc: "Sharp, professional visiting cards that leave a lasting first impression.",
       features: ["Minimum Order – 500 Cards", "₹500 for every 500 cards"],
+      byWidth: false,
       pack: 500, packName: "cards",    // sold in packs: 500, 1000, 1500...
       custom: false,
       qualities: [{ id: "card", label: "Visiting cards" }],
@@ -269,6 +260,7 @@ function starsHTML(rating) {
       features: ["Premium sticker on 3mm foam board", "Custom shape cutting included", "Professional finishing, ready to display", "2 × 3 ft: ₹900, or ₹999 with our design"],
       qualityLabel: "Material",
       qualities: [{ id: "sunboard", label: "3mm Sun Board", tag: "₹150 / sq.ft" }],
+      byWidth: false,
       byArea: true,                    // price = exact width × height × rate, no roll widths
       customRate: { sunboard: 150 },
       sizes: [{ w: 2, h: 3 }, { w: 4, h: 3 }, { w: 6, h: 4 }]
@@ -280,6 +272,7 @@ function starsHTML(rating) {
       type: "order",
       desc: "A complete, ready-to-use standee for exhibitions, counters and shop entrances. ₹1,999 covers both the printed flex and the rolling stand. Need one for just a day? Renting is ₹399, ask us on WhatsApp.",
       features: ["Top-class black-back flex that blocks sunlight, so colours look vibrant", "Premium rolling stand mechanism", "Complete and ready to use", "Free professional designing"],
+      byWidth: false,
       custom: false,
       qualityLabel: "Included",
       qualities: [{ id: "standee", label: "Black-back flex + rolling stand" }],
@@ -292,6 +285,7 @@ function starsHTML(rating) {
       file: "Posters", name: "Posters & Stickers",
       type: "order",
       desc: "Bright, crisp posters and stickers for promotions, offers, events and décor. Same price on every material.",
+      byWidth: false,
       custom: false,
       qualityLabel: "Material (same price)",
       qualities: [
@@ -312,6 +306,8 @@ function starsHTML(rating) {
       desc: "Vinyl prints and stickers for glass, walls, vehicles and products — custom cut to any shape.",
       qualityLabel: "Material",
       qualities: [{ id: "vinyl", label: "Vinyl Sticker", tag: "₹30 / sq.ft" }],
+      byWidth: false,
+      customRate: { vinyl: 30 }, rollWidths: [2, 3, 4, 6, 8, 10],
       // no prices here → price = width × height × ₹30  (2×3 = ₹180)
       sizes: [{ w: 2, h: 3 }, { w: 4, h: 3 }, { w: 6, h: 4 }]
     },
@@ -335,11 +331,21 @@ function starsHTML(rating) {
   const rupees = window.ND_OFFER.rupees;
   document.getElementById("rateHead").innerHTML =
     `<tr><th scope="col">Size in feet</th>${flex.qualities.map((q) => `<th scope="col">${q.label.replace(" Flex", "")}</th>`).join("")}</tr>`;
-  document.getElementById("rateBody").innerHTML = flex.sizes
-    .map((s, i) => `<tr><th scope="row">${s.w} × ${s.h}</th>${flex.qualities
-      .map((q) => `<td><button type="button" data-svc-open="flex" data-size="${i}" data-quality="${q.id}" aria-label="${s.w} by ${s.h} feet, ${q.label}, ${rupees(s.prices[q.id])}">${rupees(s.prices[q.id])}</button></td>`)
-      .join("")}</tr>`)
-    .join("");
+  flex.sizes = DEFAULTS.sizes;
+  const widths = Object.keys(window.ND_FLEX.table).map(Number);
+  const widthButtons = widths.map((w) => `<button type="button" data-width="${w}">${w} ft</button>`).join("");
+  const rateWidths = document.getElementById("rateWidths");
+  function showRates(width) {
+    rateWidths.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.width) === width)));
+    document.getElementById("rateBody").innerHTML = flex.sizes
+      .map((s, i) => s.w !== width ? "" : `<tr><th scope="row">${s.w} × ${s.h}</th>${flex.qualities
+        .map((q) => `<td><button type="button" data-svc-open="flex" data-size="${i}" data-quality="${q.id}" aria-label="${s.w} by ${s.h} feet, ${q.label}, ${rupees(s.prices[q.id])}">${rupees(s.prices[q.id])}</button></td>`)
+        .join("")}</tr>`)
+      .join("");
+  }
+  rateWidths.innerHTML = widthButtons;
+  rateWidths.addEventListener("click", (e) => { const b = e.target.closest("[data-width]"); if (b) showRates(Number(b.dataset.width)); });
+  showRates(widths[0]);
 
   // ---------- Homepage: service list with a photo that follows the row you point at ----------
   const list = document.getElementById("serviceList");
@@ -385,7 +391,7 @@ function starsHTML(rating) {
   const $ = (id) => document.getElementById(id);
   const modal = $("svcModal");
   const el = {
-    title: $("svcTitle"), crumb: $("svcCrumb"), desc: $("svcDesc"), features: $("svcFeatures"),
+    title: $("svcTitle"), tabs: $("svcTabs"), more: $("svcMore"), fast: $("svcFast"), widths: $("svcWidths"), desc: $("svcDesc"), features: $("svcFeatures"),
     unit: $("svcPriceUnit"), sizeLabel: $("svcSizeLabel"), dHint: $("svcDesignHint"), bill: $("svcBill"),
     coupon: $("svcCoupon"), couponText: $("svcCouponText"), couponBtn: $("svcCouponBtn"), was: $("svcWas"),
     modeOrder: $("svcModeOrder"), modeEnquiry: $("svcModeEnquiry"), modeHelp: $("svcModeHelp"),
@@ -407,6 +413,24 @@ function starsHTML(rating) {
   const OFFER = window.ND_OFFER;
   const inr = OFFER.rupees;
   const num = (n) => (Number.isInteger(n) ? String(n) : String(+n.toFixed(2)));
+
+  // ---------- Service menu at the top of the popup ----------
+  const TABS = ["flex", "cards", "sunboard", "standee", "poster"];   // the rest go under "Other"
+  const others = services.filter((s) => !TABS.includes(s.id));
+  const tab = (id, name) => `<button type="button" data-svc-open="${id}">${name}</button>`;
+  el.tabs.innerHTML = TABS.map((id) => tab(id, services.find((s) => s.id === id).name)).join("") +
+    `<button type="button" data-svc-open="${others[0].id}" data-other>Other</button>`;
+  el.more.innerHTML = others.map((s) => tab(s.id, s.name)).join("") +
+    `<a href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Hello Nagarjuna Digitals, I need a customized print. ")}" target="_blank" rel="noopener">Something Else</a>`;
+  function markTab(id) {
+    const other = !TABS.includes(id);
+    el.more.hidden = !other;
+    [el.tabs, el.more].forEach((row) => row.querySelectorAll("button").forEach((b) => {
+      const on = b.dataset.other != null ? other : b.dataset.svcOpen === id;
+      on ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current");
+      if (on) row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2, behavior: reduceMotion ? "auto" : "smooth" });
+    }));
+  }
 
   let state = null;
   let lastFocus = null;
@@ -430,15 +454,17 @@ function starsHTML(rating) {
       images: [], img: 0
     };
 
+    state.width = cfg.byWidth ? (cfg.sizes[state.size] || cfg.sizes[0]).w : null;
+
     el.title.textContent = fullName;
-    el.crumb.textContent = fullName;
+    markTab(svc.id);
     el.desc.textContent = svc.desc || "";
     el.features.hidden = !svc.features;
     el.features.innerHTML = (svc.features || []).map((f) => `<li>${f}</li>`).join("");
     el.name.value = "";
     el.notes.value = "";
 
-    el.modeOrder.hidden = cfg.type !== "order";
+    el.modeOrder.hidden = el.fast.hidden = cfg.type !== "order";
     el.modeEnquiry.hidden = cfg.type !== "enquiry";
     el.modeHelp.hidden = cfg.type !== "help";
     el.form.hidden = cfg.type === "order";
@@ -457,27 +483,24 @@ function starsHTML(rating) {
     renderGallery();
     update();
 
+    modal.querySelector(".svc-modal__dialog").scrollTop = 0;
+    modal.querySelector(".svc-info").scrollTop = 0;
+    if (modal.classList.contains("is-open")) return; // changed service from the menu: stay on it
+
     lastFocus = document.activeElement;
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
-    modal.querySelector(".svc-modal__dialog").scrollTop = 0;
-    modal.querySelector(".svc-info").scrollTop = 0;
+    markTab(svc.id); // now that it is on screen, bring its tab into view
     setTimeout(() => modal.querySelector(".svc-close").focus(), 60);
   }
 
   function setupOrder(cfg) {
     document.querySelectorAll(".svc-unit").forEach((u) => (u.textContent = cfg.unit));
 
-    el.sizes.innerHTML =
-      cfg.sizes
-        .map((s, i) => `<button type="button" class="svc-chip" data-size="${i}">${s.label || `${s.w}×${s.h} ${cfg.unitLabel}`}</button>`)
-        .join("") +
-      (cfg.custom
-        ? `<button type="button" class="svc-chip svc-chip--custom" data-size="custom">
-             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-             Custom Size</button>`
-        : "");
+    el.widths.hidden = !cfg.byWidth;
+    if (cfg.byWidth) el.widths.innerHTML = widthButtons;
+    drawSizes(cfg);
 
     // packs (visiting cards) have nothing to choose but the quantity
     [el.sizeLabel, el.sizes, el.qualityLabel, el.qualities].forEach((e) => (e.hidden = !!cfg.pack));
@@ -497,6 +520,20 @@ function starsHTML(rating) {
     el.dOff.textContent = Math.round((1 - d.first / d.mrp) * 100) + "% OFF";
   }
 
+  function drawSizes(cfg) {
+    el.sizes.innerHTML =
+      cfg.sizes
+        .map((s, i) => cfg.byWidth
+          ? s.w !== state.width ? "" : `<button type="button" class="svc-chip svc-chip--price" data-size="${i}">${s.w}×${s.h} ft <small></small></button>`
+          : `<button type="button" class="svc-chip" data-size="${i}">${s.label || `${s.w}×${s.h} ${cfg.unitLabel}`}</button>`)
+        .join("") +
+      (cfg.custom
+        ? `<button type="button" class="svc-chip svc-chip--custom" data-size="custom">
+             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+             Custom Size</button>`
+        : "");
+  }
+
   function closeService() {
     if (!modal.classList.contains("is-open")) return;
     modal.classList.remove("is-open");
@@ -512,35 +549,30 @@ function starsHTML(rating) {
     return s.w * s.h * cfg.customRate[quality];
   }
 
-  // Custom size: charged on the cheapest roll width that fits (either orientation)
-  // (byArea services are charged on the exact square feet instead)
-  function customPrice(cfg, L, H, rate) {
-    const u = cfg.unit;
+  // Custom size. Flex uses the price list (flex-prices.js); vinyl uses ₹ per sq.ft on its rolls;
+  // byArea services are charged on the exact square feet.
+  // Wider than a 10 ft roll: printed in pieces and joined. Above 100 ft: `ask`, no price shown.
+  function customPrice(cfg, L, H, quality) {
+    const u = cfg.unit, FLEX = window.ND_FLEX, rate = cfg.customRate && cfg.customRate[quality];
     if (!(L > 0 && H > 0)) {
-      return { price: null, sizeText: "Custom size", note: "Enter length and height to calculate your price." };
+      return { price: null, sizeText: "Custom size", note: "Enter length and height to see your price." };
     }
+    const sizeText = `${num(L)}×${num(H)} ${u}`;
+    if (L > FLEX.maxSide || H > FLEX.maxSide) return { price: null, ask: true, sizeText, note: "" };
     if (cfg.byArea) {
-      return { price: Math.round(L * H * rate * 100) / 100, sizeText: `${num(L)}×${num(H)} ${u}`, note: areaNote(cfg, L, H, rate) };
+      return { price: Math.round(L * H * rate * 100) / 100, sizeText, note: areaNote(cfg, L, H, rate) };
     }
-    const cuts = [];
-    cfg.rollWidths.forEach((roll) => {
-      if (roll >= L) cuts.push({ roll, cut: H, area: roll * H });
-      if (roll >= H) cuts.push({ roll, cut: L, area: roll * L });
-    });
-    if (!cuts.length) {
-      return {
-        price: null,
-        sizeText: `${num(L)}×${num(H)} ${u}`,
-        note: "This size is wider than our rolls. Please contact us for a quotation."
-      };
+    const q = rate
+      ? FLEX.quote(L, H, rate, cfg.rollWidths, (w, len) => ({ price: w * len, charged: len }))
+      : FLEX.quote(L, H, FLEX.times[quality]);
+    const [first] = q.pieces;
+    if (q.count > 1) {
+      const cuts = q.pieces.map((p) => `${p.n > 1 ? `${p.n} pieces of ` : ""}${num(p.w)}×${num(p.len)} ${u}`).join(" + ");
+      const full = q.pieces.reduce((t, p) => t + p.w * p.n, 0);
+      return { price: q.price, sizeText, joined: cuts, note: `Printed as ${cuts} and joined together · ${num(full)}×${num(first.len)} ${u} in total` };
     }
-    cuts.sort((a, b) => a.area - b.area);
-    const best = cuts[0];
-    return {
-      price: best.area * rate,
-      sizeText: `${num(L)}×${num(H)} ${u}`,
-      note: `Your size ${num(L)}×${num(H)} ${u} · charged on ${num(best.roll)}×${num(best.cut)} ${u} roll · ${num(best.area)} sq.${u} × ₹${rate}`
-    };
+    const exact = first.w * q.charged === L * H;
+    return { price: q.price, sizeText, note: exact ? "Price for 1 piece" : `Your size ${sizeText} · charged as ${num(first.w)}×${num(q.charged)} ${u}` };
   }
 
   const areaNote = (cfg, w, h, rate) =>
@@ -563,10 +595,10 @@ function starsHTML(rating) {
   function updateOrder() {
     const { cfg } = state;
     const quality = cfg.qualities.find((q) => q.id === state.quality);
-    let price, sizeText, note;
+    let price, sizeText, note, ask, joined;
 
     if (state.size === "custom") {
-      ({ price, sizeText, note } = customPrice(cfg, parseFloat(el.len.value), parseFloat(el.hei.value), cfg.customRate[state.quality]));
+      ({ price, sizeText, note, ask, joined } = customPrice(cfg, parseFloat(el.len.value), parseFloat(el.hei.value), state.quality));
     } else {
       const s = cfg.sizes[state.size];
       price = sizePrice(cfg, s, state.quality);
@@ -577,6 +609,9 @@ function starsHTML(rating) {
     }
 
     el.custom.hidden = state.size !== "custom";
+    el.price.parentElement.hidden = !!ask;   // very large sizes: no price, only "Order on WhatsApp"
+    el.coupon.hidden = !OFFER.active || !!ask;
+    el.sizes.querySelectorAll(".svc-chip--price").forEach((b) => (b.lastElementChild.textContent = inr(cfg.sizes[b.dataset.size].prices[state.quality])));
     el.price.textContent = price == null ? "—" : inr(price);
     el.note.textContent = note;
     const count = state.qty * (cfg.pack || 1);
@@ -615,6 +650,11 @@ function starsHTML(rating) {
     el.total.parentElement.classList.remove("is-text");
     el.totalNote.textContent = d.free ? "Flex, stand and design included"
       : state.design ? `Includes ${inr(dCost)} design` : "Printing only · design optional";
+    if (ask) {
+      el.total.textContent = "Large size order";
+      el.total.parentElement.classList.add("is-text");
+      el.totalNote.textContent = "We will reply with the price";
+    }
     updateCoupon(total, saving);
 
     // the bill, line by line
@@ -627,10 +667,18 @@ function starsHTML(rating) {
     el.bill.hidden = !rows.length;
     el.bill.innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
 
+    if (cfg.byWidth) markActive(el.widths, "width", state.size === "custom" ? "" : String(state.width));
     markActive(el.sizes, "size", String(state.size));
     markActive(el.qualities, "quality", state.quality);
 
-    if (total == null) {
+    if (ask) {
+      setCta([
+        `Hello Nagarjuna Digitals, I would like to order:`, ``,
+        `Service: ${state.fullName}`, `Size: ${sizeText}`, `${cfg.qualityLabel}: ${quality.label}`, `Quantity: ${count}`,
+        `Design: ${state.design ? "Yes, needed" : "Not needed (I have my own design)"}`, ``,
+        `Please share the price for this size.`
+      ].join("\n"), "Order on WhatsApp");
+    } else if (total == null) {
       setCta(null, "Order on WhatsApp");
     } else {
       const sizeShort = sizeText.replace(/\s*(in|ft|inches|feet)$/i, "");   // "2×3 in" → "2×3"
@@ -648,7 +696,7 @@ function starsHTML(rating) {
         `Hello Nagarjuna Digitals, I would like to order:`,
         ``,
         `Service: ${state.fullName}`,
-        ...(cfg.pack ? [] : [`Size: ${sizeText}`, `${cfg.qualityLabel.replace(/ \(.*/, "")}: ${quality.label}`]),
+        ...(cfg.pack ? [] : [`Size: ${sizeText}`, ...(joined ? [`Printed as: ${joined}, joined together`] : []), `${cfg.qualityLabel.replace(/ \(.*/, "")}: ${quality.label}`]),
         `Quantity: ${cfg.pack ? countText : count}`,
         printLine,
         ``,
@@ -819,6 +867,15 @@ function starsHTML(rating) {
     if (state.size === "custom" && window.matchMedia("(pointer: fine)").matches) el.len.focus();
   });
 
+  el.widths.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-width]");
+    if (!b) return;
+    state.width = Number(b.dataset.width);
+    state.size = state.cfg.sizes.findIndex((s) => s.w === state.width);
+    drawSizes(state.cfg);
+    update();
+  });
+
   el.qualities.addEventListener("click", (e) => {
     const b = e.target.closest("[data-quality]");
     if (!b) return;
@@ -879,39 +936,69 @@ function starsHTML(rating) {
   const viewer = document.getElementById("viewer");
   if (!wall || !viewer) return;
 
-  // Four columns, top to bottom (phones show two). To add a photo: put the full picture in
-  // Src/OurWork, a copy about 640px wide in Src/Home, and add a line to the shortest column.
-  const WORK = [
-    [
-      { img: "../Services/SunBoards/SunBoardsServiceImg1", small: "work10", w: 640, h: 969, text: "Life-size sun board cut-out" },
-      { img: "../Services/ShopBoards/ShopBoardsServiceImg2", small: "work14", w: 640, h: 640, text: "Backlit menu boards for a café" }
-    ],
-    [
-      { img: "ProofOfWork3", small: "work3", w: 640, h: 757, text: "Sale board outside a store" },
-      { img: "../Services/FlexPrinting/FlexPrintingServiceImg4", small: "work12", w: 572, h: 810, text: "Photo frame standee for a marathon" }
-    ],
-    [
-      { img: "../Services/FlexPrinting/FlexPrintingServiceImg6", small: "work11", w: 640, h: 960, text: "Haldi ceremony welcome board" },
-      { img: "../Services/VinylPrinting/VinylPrintingServiceImg2", small: "work13", w: 600, h: 580, text: "Vinyl graphics across a wall" }
-    ],
-    [
-      { img: "ProofOfWork1", small: "work1", w: 640, h: 853, text: "Roll-up standee for a health talk" },
-      { img: "ProofOfWork8", small: "work8", w: 640, h: 648, text: "Festive offer cut-out" }
-    ]
-  ];
-  const all = WORK.flat();
-  const col = (c) => `<div class="wall__col">${c.map((p) => `
-    <button type="button" class="shot" data-n="${all.indexOf(p)}">
-      <span class="shot__frame"><img src="Src/Home/${p.small}.webp" alt="" width="${p.w}" height="${p.h}" loading="lazy" decoding="async"></span>
-      <span class="shot__text">${escapeHTML(p.text)}</span>
-    </button>`).join("")}</div>`;
-  wall.innerHTML = `<div class="wall__half">${col(WORK[0])}${col(WORK[1])}</div><div class="wall__half">${col(WORK[2])}${col(WORK[3])}</div>`;
+  // TO ADD PHOTOS: put them in Src/OurWork named ProofOfWork10.webp, ProofOfWork11.webp and so on,
+  // then set PHOTO_COUNT to the last number. A caption in CAPTIONS is optional.
+  const PHOTO_COUNT = 9;
+  const PER_PAGE = 9;
+  const CAPTIONS = {
+    1: "Roll-up standee for a health talk", 2: "Little Krishna sun board cut-outs", 3: "Sale board outside a store",
+    4: "Baby photo cut-out", 5: "Roadside hoarding for a college", 6: "Wedding flex design",
+    7: "Ring ceremony welcome board", 8: "Festive offer cut-out", 9: "Rolling board for a salon"
+  };
+  // optional small copies in Src/Home (faster to load): file, width, height
+  const SMALL = {
+    1: ["work1", 640, 853], 2: ["work2", 736, 783], 3: ["work3", 640, 757], 4: ["work4", 640, 969], 5: ["flex", 840, 1120],
+    6: ["work6", 1024, 1536], 7: ["work7", 640, 1023], 8: ["work8", 640, 648], 9: ["work9", 640, 960]
+  };
+  const photos = Array.from({ length: PHOTO_COUNT }, (_, i) => {
+    const [small, w, h] = SMALL[i + 1] || [`../OurWork/ProofOfWork${i + 1}`, 640, 853];
+    return { img: `ProofOfWork${i + 1}`, small, w, h, text: CAPTIONS[i + 1] || "Printed by Nagarjuna Digitals" };
+  }).concat([
+    { img: "../Services/SunBoards/SunBoardsServiceImg1", small: "work10", w: 640, h: 969, text: "Life-size sun board cut-out" },
+    { img: "../Services/ShopBoards/ShopBoardsServiceImg2", small: "work14", w: 640, h: 640, text: "Backlit menu boards for a café" },
+    { img: "../Services/FlexPrinting/FlexPrintingServiceImg4", small: "work12", w: 572, h: 810, text: "Photo frame standee for a marathon" },
+    { img: "../Services/FlexPrinting/FlexPrintingServiceImg6", small: "work11", w: 640, h: 960, text: "Haldi ceremony welcome board" },
+    { img: "../Services/VinylPrinting/VinylPrintingServiceImg2", small: "work13", w: 600, h: 580, text: "Vinyl graphics across a wall" }
+  ]);
+
+  // Shuffled like a pack of cards: nobody sees a photo again until all have been shown
+  const shuffle = (list) => {
+    const a = [...list];
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  };
+  let deck = shuffle(photos);
+  let all = [];   // the photos on screen now
+  function deal() {
+    const next = deck.splice(0, PER_PAGE);
+    if (next.length < Math.min(PER_PAGE, photos.length)) {
+      deck = shuffle(photos.filter((p) => !next.includes(p)));
+      next.push(...deck.splice(0, PER_PAGE - next.length));
+    }
+    all = next;
+    wall.innerHTML = all.map((p, i) => `
+      <button type="button" class="shot" data-n="${i}">
+        <span class="shot__frame"><img src="Src/Home/${p.small}.webp" alt="" width="${p.w}" height="${p.h}" loading="lazy" decoding="async"></span>
+        <span class="shot__text">${escapeHTML(p.text)}</span>
+      </button>`).join("");
+    rollOut();
+  }
 
   // photos roll out like a fresh print, once, as they come into view
-  if (!reduceMotion && "IntersectionObserver" in window) {
+  function rollOut() {
+    if (reduceMotion || !("IntersectionObserver" in window)) return;
     const io = new IntersectionObserver((en) => en.forEach((v) => { if (v.isIntersecting) { v.target.classList.add("is-out"); io.unobserve(v.target); } }), { rootMargin: "0px 0px -8% 0px" });
     wall.querySelectorAll(".shot__frame").forEach((f) => { f.classList.add("prints"); io.observe(f.parentElement); });
   }
+  deal();
+
+  const more = document.getElementById("workMore");
+  more.hidden = photos.length <= PER_PAGE;
+  more.addEventListener("click", () => {
+    deal();
+    document.getElementById("our-work").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+    wall.querySelector(".shot").focus({ preventScroll: true });
+  });
 
   // ---------- viewer ----------
   const img = document.getElementById("viewerImg");

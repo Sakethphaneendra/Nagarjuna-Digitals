@@ -22,7 +22,7 @@
   const Leo = (function () {
     // What he says when tapped, one after another. Edit freely.
     const TIPS = [
-      "Flex prints start at just ₹99!",
+      "Flex prints start at just ₹100!",
       ...(window.ND_OFFER.active ? ["We're 15! Add code ND15 to your order for 15% off."] : []),
       "No design yet? We'll make one for ₹99 with your flex order.",
       "Design ready? Send it to us on WhatsApp.",
@@ -32,7 +32,7 @@
     const LEFT = 0.15, RIGHT = 0.8; // how far he can walk on the machine (0 to 1)
     let x = 0.3, tip = 0, walking = false, next = null, busyUntil = 0, poseTimer, sayTimer;
     let hello = "Hi, I'm Leo! Tap me.";
-    const SIGN = "Flex from ₹99"; // written on his little banner whenever he isn't talking
+    const SIGN = "Flex from ₹100"; // written on his little banner whenever he isn't talking
 
     const place = () => {
       leo.style.setProperty("--x", x.toFixed(3));

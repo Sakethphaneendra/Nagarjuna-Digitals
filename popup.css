@@ -401,6 +401,7 @@
   height: min(800px, calc(100vh - 48px));
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   background: #fff;
   border-radius: 8px;
   overflow: hidden;
@@ -413,7 +414,7 @@
 
 .svc-close {
   position: absolute;
-  top: 16px;
+  top: 9px;
   right: 16px;
   z-index: 3;
   width: 44px;
@@ -445,15 +446,18 @@
   scrollbar-width: thin;
 }
 
-.svc-crumbs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--svc-muted);
-  margin-bottom: 12px;
-}
-.svc-crumbs b { color: var(--svc-blue); font-weight: 600; }
+/* service menu: slides sideways when it does not fit */
+.svc-menu { grid-column: 1 / -1; min-width: 0; padding: 10px 76px 0 24px; background: #fff; border-bottom: 1px solid var(--svc-line); }
+.svc-tabs { position: relative; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.svc-tabs button, .svc-tabs a { flex: none; display: inline-flex; align-items: center; min-height: 46px; padding: 4px 14px 0; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--svc-ink); font: inherit; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.svc-tabs [aria-current] { border-color: var(--red); color: var(--svc-blue); font-weight: 700; }
+.svc-tabs--more { gap: 8px; padding: 8px 0 12px; }
+.svc-tabs--more button, .svc-tabs--more a { min-height: 44px; border: 0; border-radius: 6px; background: var(--mist); font-size: 15px; }
+.svc-tabs--more [aria-current] { background: var(--svc-ink); color: #fff; }
+.svc-tabs :focus-visible { outline-offset: -3px; }
+.svc-fast { margin: 0 0 18px; padding: 12px 14px 10px; border-radius: 6px; background: #fff4cf; font-size: 15px; }
+.svc-chip--price { flex-direction: column; gap: 0; min-width: 92px; padding-block: 8px 6px; }
+.svc-chip--price small { font-size: 14px; font-weight: 500; }
 
 .svc-title {
   font: 800 clamp(38px, 4.4vw, 56px)/.95 var(--font);
@@ -992,7 +996,9 @@
   .svc-left { border-right: 0; }
   .svc-info { overflow: visible; padding: 16px 16px 24px; }
 
-  .svc-close { top: 20px; right: 20px; width: 40px; height: 40px; }
+  .svc-close { position: fixed; top: 8px; right: 10px; width: 44px; height: 44px; z-index: 5; }
+  .svc-menu { position: sticky; top: 0; z-index: 4; order: -2; flex-shrink: 0; padding: 7px 62px 0 8px; }
+  .svc-tabs--more { margin-right: -54px; }
 
   .svc-footer {
     position: sticky;

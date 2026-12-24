@@ -47,9 +47,9 @@ test("each page has its own title and address, a homepage link and a sitemap lin
   assert.equal(titles.size, 3);
 });
 test("the price page matches the prices in script.js", () => {
-  const js = read("script.js"), page = read("services/index.html");
-  for (const [code, shown] of [["normal: 99", "₹99"], ["normal: 180", "₹180"], ["normal: 360", "₹360"], ["card: 500", "₹500"], ["sunboard: 150", "₹150 per sq.ft"], ["standee: 1999", "₹1,999"], ["normal: 40", "₹40"], ["normal: 75", "₹75"], ["₹30 / sq.ft", "₹30 per sq.ft"]]) {
-    assert.ok(js.includes(code), "changed in script.js, update services/index.html too: " + code); assert.ok(page.includes(`<b>${shown}</b>`), shown);
+  const js = read("script.js") + read("flex-prices.js"), page = read("services/index.html");
+  for (const [code, shown] of [["3: 100,", "₹100"], ["6: 350,", "₹350"], ["10: 899,", "₹899"], ["10: 1000,", "₹1,000"], ["card: 500", "₹500"], ["sunboard: 150", "₹150 per sq.ft"], ["standee: 1999", "₹1,999"], ["normal: 40", "₹40"], ["normal: 75", "₹75"], ["₹30 / sq.ft", "₹30 per sq.ft"]]) {
+    assert.ok(js.includes(code), "changed in script.js or flex-prices.js, update services/index.html too: " + code); assert.ok(page.includes(`<b>${shown}</b>`), shown);
   }
 });
 test("feedback works from any folder, and its own page opens the sheet", () => {

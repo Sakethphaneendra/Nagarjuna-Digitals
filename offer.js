@@ -7,8 +7,8 @@ window.ND_OFFER = {
   active: true,
   code: "ND15",
   percent: 15,
-  minOrder: 299,
-  maxDiscount: 299,
+  minOrder: 300,
+  maxDiscount: 300,
 
   // Discount in rupees, to the paisa. Always worked out from the full order total,
   // so it can never be taken off twice.
