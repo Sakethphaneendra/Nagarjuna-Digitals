@@ -1,0 +1,23 @@
+/* Feedback sheet: slides up to 90% of the screen. What is inside it: Src/Feedback/css/styles.css */
+.fb-sheet {
+  position: fixed; inset: auto 0 0; width: 100%; max-width: 1100px; height: 90vh; height: 90dvh; max-height: none; margin: 0 auto; padding: 0;
+  overflow: hidden; border: 0; border-radius: 24px 24px 0 0; background: #fff; color: var(--ink);
+  animation: fb-up 0.42s var(--ease);
+}
+.fb-sheet::backdrop { background: rgb(6 13 38 / 0.66); animation: fb-fade 0.3s ease; }
+.fb-sheet.is-closing { transform: translateY(100%); transition: transform 0.25s ease-in; }
+.fb-sheet.is-closing::backdrop { opacity: 0; transition: opacity 0.25s ease-in; }
+@keyframes fb-up { from { transform: translateY(100%); } }
+@keyframes fb-fade { from { opacity: 0; } }
+.fb-sheet__host { display: block; height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+.fb-sheet__status { position: absolute; inset: 40% 24px auto; text-align: center; pointer-events: none; }
+.fb-sheet__close {
+  position: absolute; z-index: 1; top: 10px; right: 12px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: 50%; background: var(--mist); color: var(--ink);
+}
+.fb-sheet__close svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+@media (hover: hover) { .fb-sheet__close:hover { background: var(--ink); color: #fff; } }
+@media (prefers-reduced-motion: reduce) {
+  .fb-sheet, .fb-sheet::backdrop { animation: none; }
+  .fb-sheet.is-closing, .fb-sheet.is-closing::backdrop { transition: none; }
+}

@@ -24,3 +24,36 @@ test("business details for Google are valid", () => {
   const data = JSON.parse(html.match(/ld\+json">([\s\S]*?)<\/script>/)[1]);
   assert.equal(data["@graph"][0].address.addressLocality, "Kakinada");
 });
+test("Google gets PNG or ICO icons, the shop's name and its logo", () => {
+  const icons = [...html.matchAll(/<link rel="(?:apple-touch-)?icon"[^>]*href="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(icons.length >= 3);
+  for (const f of icons) assert.match(f, /\.(png|ico)$/);
+  for (const [f, size] of [["favicon-96.png", 96], ["favicon-192.png", 192], ["logo-512.png", 512]]) {
+    const png = fs.readFileSync(path.join(__dirname, "..", f));
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [size, size], f);
+  }
+  const site = JSON.parse(html.match(/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"][1];
+  assert.equal(site.name, "Nagarjuna Digitals"); assert.equal(site.alternateName.at(-1), "ndflex.in");
+});
+test("each page has its own title and address, a homepage link and a sitemap line", () => {
+  const titles = new Set();
+  for (const p of ["services", "our-work", "contact"]) {
+    const s = read(p + "/index.html");
+    titles.add(s.match(/<title>(.*?)<\/title>/)[1]);
+    assert.equal(s.match(/<h1/g).length, 1); assert.ok(s.includes(`rel="canonical" href="https://ndflex.in/${p}/"`));
+    assert.ok(html.includes(`href="${p}/"`), p); assert.ok(read("sitemap.xml").includes(`<loc>https://ndflex.in/${p}/</loc>`), p);
+    JSON.parse(s.match(/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  }
+  assert.equal(titles.size, 3);
+});
+test("the price page matches the prices in script.js", () => {
+  const js = read("script.js"), page = read("services/index.html");
+  for (const [code, shown] of [["normal: 99", "₹99"], ["normal: 180", "₹180"], ["normal: 360", "₹360"], ["card: 500", "₹500"], ["sunboard: 150", "₹150 per sq.ft"], ["standee: 1999", "₹1,999"], ["normal: 40", "₹40"], ["normal: 75", "₹75"], ["₹30 / sq.ft", "₹30 per sq.ft"]]) {
+    assert.ok(js.includes(code), "changed in script.js, update services/index.html too: " + code); assert.ok(page.includes(`<b>${shown}</b>`), shown);
+  }
+});
+test("feedback works from any folder, and its own page opens the sheet", () => {
+  const js = read("feedback.js");
+  assert.match(js, /new URL\("\.", document\.currentScript\.src\)/); assert.doesNotMatch(js, /"\/feedback"/);
+  assert.match(read("feedback/index.html"), /url=\.\.\/#feedback/);
+});

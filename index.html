@@ -22,11 +22,11 @@
     <meta name="geo.position" content="16.9505542;82.2366384">
     <meta name="ICBM" content="16.9505542, 82.2366384">
 
-    <!-- Icons (after changing an icon file, raise v=2 to v=3 so browsers fetch the new one) -->
-    <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="favicon.ico?v=2">
-    <link rel="icon" type="image/webp" sizes="48x48" href="Src/favicon-48.webp?v=2">
-    <link rel="icon" type="image/webp" sizes="514x514" href="Src/Favicon.webp?v=2">
-    <link rel="apple-touch-icon" sizes="180x180" href="Src/apple-touch-icon.webp?v=2">
+    <!-- Icons. Google Search accepts ICO and PNG here, not WebP, and wants these addresses to stay the same -->
+    <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="favicon.ico">
+    <link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 
     <!-- Open Graph (WhatsApp, Facebook, LinkedIn previews) -->
     <meta property="og:type" content="website">
@@ -35,14 +35,14 @@
     <meta property="og:title" content="Flex Printing in Kakinada | Nagarjuna Digitals">
     <meta property="og:description" content="Flex printing in Kakinada from ₹99. Flex banners, shop boards, sun boards, standees, posters and visiting cards on Cinema Road. 15 years of trust. Call 90006 06262.">
     <meta property="og:url" content="https://ndflex.in/">
-    <meta property="og:image" content="https://ndflex.in/Src/ND_Logo.webp">
+    <meta property="og:image" content="https://ndflex.in/logo-512.png">
     <meta property="og:image:alt" content="Nagarjuna Digitals logo">
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Flex Printing in Kakinada | Nagarjuna Digitals">
     <meta name="twitter:description" content="Flex printing in Kakinada from ₹99. Flex banners, shop boards, sun boards, standees, posters and visiting cards on Cinema Road. 15 years of trust. Call 90006 06262.">
-    <meta name="twitter:image" content="https://ndflex.in/Src/ND_Logo.webp">
+    <meta name="twitter:image" content="https://ndflex.in/logo-512.png">
 
     <!-- Business details for Google (Search + Maps) -->
     <script type="application/ld+json">
@@ -56,9 +56,9 @@
           "alternateName": ["NAGARJUNA DIGITALS", "ND Nagarjuna Digitals"],
           "description": "Backed by 15+ years of trust and experience, Nagarjuna Digitals delivers premium-quality flex printing and digital printing solutions in Kakinada.",
           "url": "https://ndflex.in/",
-          "logo": "https://ndflex.in/Src/ND_Logo.webp",
+          "logo": "https://ndflex.in/logo-512.png",
           "image": [
-            "https://ndflex.in/Src/ND_Logo.webp",
+            "https://ndflex.in/logo-512.png",
             "https://ndflex.in/Src/Services/FlexPrinting/flex_serviceImage.png"
           ],
           "telephone": "+91-9000606262",
@@ -107,7 +107,8 @@
           "@type": "WebSite",
           "@id": "https://ndflex.in/#website",
           "url": "https://ndflex.in/",
-          "name": "NAGARJUNA DIGITALS",
+          "name": "Nagarjuna Digitals",
+          "alternateName": ["NAGARJUNA DIGITALS", "ndflex.in"],
           "inLanguage": "en-IN",
           "publisher": { "@id": "https://ndflex.in/#business" }
         }
@@ -125,6 +126,7 @@
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="hero.css" />
     <link rel="stylesheet" href="popup.css" />
+    <link rel="stylesheet" href="feedback.css" />
 </head>
 
 <body>
@@ -148,6 +150,7 @@
                     <a href="#our-work">Our Work</a>
                     <a href="#reviews">Reviews</a>
                     <a href="#contact">Contact</a>
+                    <a href="feedback/" data-feedback>Feedback</a>
                 </div>
                 <!-- phones and tablets only: shown at the bottom of the open menu -->
                 <div class="site-nav__foot">
@@ -675,6 +678,12 @@
                     <a href="https://wa.me/919063933933?text=Hi%20Nagarjuna%20Digitals%2C%20I%20would%20like%20a%20quote." target="_blank" rel="noopener">Chat on WhatsApp</a>
                     <a href="https://www.google.com/maps?cid=18144514954468523347" target="_blank" rel="noopener">Find us on Google Maps</a>
                 </div>
+                <nav class="site-footer__pages" aria-label="Pages">
+                    <a href="services/">Services &amp; prices</a>
+                    <a href="our-work/">Our work</a>
+                    <a href="contact/">Contact &amp; directions</a>
+                    <a href="feedback/" data-feedback>Feedback</a>
+                </nav>
             </div>
             <div class="site-footer__end">
                 <span>© <span id="footerYear">2026</span> Nagarjuna Digitals, Kakinada. All rights reserved.</span>
@@ -806,12 +815,20 @@
     </div>
     <!-- ============== /Sticky Pill ============== -->
 
+    <!-- Feedback sheet (feedback.js fills it from Src/Feedback; ndflex.in/feedback opens it) -->
+    <dialog class="fb-sheet" id="feedbackSheet" aria-label="Share your feedback">
+        <div class="fb-sheet__host" id="feedbackHost"></div>
+        <p class="fb-sheet__status" id="feedbackStatus" role="status"></p>
+        <button class="fb-sheet__close" type="button" id="feedbackClose" aria-label="Close feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </dialog>
+
     <script src="festival/festivals.js" defer></script>
     <script src="festival/festival-date.js" defer></script>
     <script src="offer.js" defer></script>
     <script src="script.js" defer></script>
     <script src="hero.js" defer></script>
     <script src="years.js" defer></script>
+    <script src="feedback.js" defer></script>
 </body>
 
 </html>

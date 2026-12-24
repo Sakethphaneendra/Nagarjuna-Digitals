@@ -132,6 +132,11 @@ h3 [lang="te"] { display: block; margin-top: 0.35em; font-size: 0.42em; font-wei
   .site-nav__links a { padding-inline: 9px; }
   .site-nav__links a::after { left: 9px; right: 9px; }
 }
+@media (min-width: 1000px) and (max-width: 1119px) {
+  .hdr-call { width: 48px; padding: 0; justify-content: center; }
+  .hdr-call svg { margin: 0; }
+  .hdr-call span { display: none; }
+}
 @media (max-width: 999px) {
   .hdr-menu { display: block; }
   .site-nav {
@@ -143,7 +148,7 @@ h3 [lang="te"] { display: block; margin-top: 0.35em; font-size: 0.42em; font-wei
   .site-nav.is-open { visibility: visible; clip-path: inset(0); transition: clip-path 0.42s var(--ease), visibility 0s; }
   .site-nav :focus-visible { outline-color: var(--yellow); }
   .site-nav__links { display: grid; gap: 0; }
-  .site-nav__links a { padding: 0.12em 0 0; font-size: clamp(50px, 10.5vh, 84px); font-weight: 800; font-stretch: 75%; line-height: 0.98; }
+  .site-nav__links a { padding: 0.12em 0 0; font-size: clamp(44px, 9vh, 80px); font-weight: 800; font-stretch: 75%; line-height: 0.98; }
   .site-nav__links a::after { display: none; }
   .site-nav__links a.is-active { color: var(--yellow); }
   .site-nav__foot { display: grid; gap: 4px; }
@@ -544,6 +549,8 @@ h3 [lang="te"] { display: block; margin-top: 0.35em; font-size: 0.42em; font-wei
 .site-footer__cols { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.4fr) auto; gap: 32px clamp(32px, 6vw, 104px); }
 .site-footer__cols p { max-width: 48ch; font-size: 16px; color: #cdd4e8; }
 .site-footer nav { columns: 2; column-gap: 32px; }
+.site-footer .site-footer__pages { grid-column: 1 / -1; columns: auto; display: flex; flex-wrap: wrap; gap: 0 28px; }
+.site-footer .site-footer__pages a { padding: 11px 0; font-weight: 700; }
 .site-footer a { text-decoration: none; }
 .site-footer nav a, .site-footer__cols div a { display: block; padding: 6px 0; font-weight: 500; line-height: 1.35; break-inside: avoid; }
 .site-footer__end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: clamp(32px, 4vw, 56px); padding-top: 18px; border-top: 1px solid #36426b; font-size: 15px; color: #cdd4e8; }

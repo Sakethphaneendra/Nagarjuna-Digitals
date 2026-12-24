@@ -4,12 +4,12 @@
 
   <url>
     <loc>https://ndflex.in/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
 
     <image:image>
-      <image:loc>https://ndflex.in/Src/ND_Logo.webp</image:loc>
+      <image:loc>https://ndflex.in/logo-512.png</image:loc>
       <image:title>Nagarjuna Digitals - Flex Printing in Kakinada</image:title>
     </image:image>
 
@@ -18,5 +18,20 @@
       <image:title>Professional Flex Printing Machine at Nagarjuna Digitals, Kakinada</image:title>
     </image:image>
 
+  </url>
+
+  <url>
+    <loc>https://ndflex.in/services/</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+
+  <url>
+    <loc>https://ndflex.in/our-work/</loc>
+    <lastmod>2026-12-24</lastmod>
+  </url>
+
+  <url>
+    <loc>https://ndflex.in/contact/</loc>
+    <lastmod>2026-12-24</lastmod>
   </url>
 </urlset>

@@ -8,3 +8,5 @@ node_modules/
 .DS_Store
 Thumbs.db
 *.log
+# large mascot originals; the website uses Src/Feedback/assets/pet
+Src/Feedback/*.png

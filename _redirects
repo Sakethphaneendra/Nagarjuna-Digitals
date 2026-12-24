@@ -1,8 +1,14 @@
 # One address only: the old Netlify one sends visitors (and Google) to ndflex.in
 https://nagarjunadigitals.netlify.app/*  https://ndflex.in/:splat  301!
 
+# ndflex.in/feedback opens the website with the feedback sheet up (feedback.js)
+/feedback  /#feedback  302!
+/Feedback  /#feedback  302!
+/Src/Feedback/Feedback.html  /#feedback  302!
+
 # Project files that visitors have no reason to open: answer "404 Not Found".
 # (Any other unknown address already gets 404.html with a real 404 status from Netlify.)
 /docs/*       /404.html  404!
 /tests/*      /404.html  404!
+/Src/Feedback/tests/*  /404.html  404!
 /.gitignore   /404.html  404!
