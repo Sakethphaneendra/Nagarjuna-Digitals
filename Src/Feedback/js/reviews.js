@@ -14,147 +14,240 @@
 (function (root) {
   const ND = (root.ND = root.ND || {});
 
-  const SERVICE = {
-    great: {
-      lead: [
-        "Very happy with the service at Nagarjuna Digitals.",
-        "Excellent service at Nagarjuna Digitals, Kakinada.",
-        "Had a really good experience at Nagarjuna Digitals.",
-        "Nagarjuna Digitals gave me very good service.",
-        "I'm really pleased with how Nagarjuna Digitals handled my printing work.",
-        "Great experience with Nagarjuna Digitals in Kakinada.",
-      ],
-      follow: [
-        "The service was excellent.",
-        "I'm very satisfied with the service.",
-        "Really happy with how they handled my work.",
-        "Service was very good from my side.",
-        "I had a great experience with them.",
-      ],
-      compact: ["Excellent service", "Very good service", "Really happy with the service"],
-    },
-    good: {
-      lead: [
-        "Good service at Nagarjuna Digitals.",
-        "I'm satisfied with the service at Nagarjuna Digitals, Kakinada.",
-        "Had a good experience at Nagarjuna Digitals.",
-        "Nagarjuna Digitals did a good job with my printing work.",
-        "Happy with my visit to Nagarjuna Digitals in Kakinada.",
-        "My experience with Nagarjuna Digitals was good.",
-      ],
-      follow: [
-        "The service was good.",
-        "I'm satisfied with the service.",
-        "They handled my work well.",
-        "No complaints about the service.",
-        "Overall a good experience.",
-      ],
-      compact: ["Good service", "Satisfied with the service", "Service was good"],
-    },
-    okay: {
-      lead: [
-        "The service at Nagarjuna Digitals was okay.",
-        "Had an average experience at Nagarjuna Digitals, Kakinada.",
-        "My visit to Nagarjuna Digitals was alright.",
-        "Service at Nagarjuna Digitals was decent, with some room to improve.",
-        "Nagarjuna Digitals was okay for my printing work.",
-        "An okay experience overall at Nagarjuna Digitals in Kakinada.",
-      ],
-      follow: [
-        "The service was okay.",
-        "Service was average for me.",
-        "The service was alright, but it can improve.",
-        "I'd call the service decent.",
-        "My experience with the service was just okay.",
-      ],
-      compact: ["Service was okay", "Average service", "Decent service"],
-    },
-  };
+  
+const SERVICE = {
+  great: {
+    lead: [
+      "Had a wonderful experience at Nagarjuna Digitals in Kakinada.",
+      "Really impressed with the customer service at Nagarjuna Digitals.",
+      "A great experience with this digital printing shop in Kakinada.",
+      "Nagarjuna Digitals made my printing experience smooth and easy.",
+      "Very happy with the service I received at this Kakinada printing shop.",
+      "Excellent customer service and a pleasant experience at Nagarjuna Digitals.",
+      "One of my best experiences with a printing shop in Kakinada.",
+      "Really pleased with the way Nagarjuna Digitals handled my order.",
+      "Great experience from start to finish at Nagarjuna Digitals.",
+      "A friendly and professional printing service in Kakinada."
+    ],
+    follow: [
+      "The team was friendly and helpful throughout.",
+      "Everything was handled professionally.",
+      "They understood my requirements perfectly.",
+      "Really appreciated their quick and helpful service.",
+      "The overall experience was smooth and satisfying.",
+      "Happy with the way they handled my printing work.",
+      "Their customer service made the experience even better."
+    ],
+    compact: [
+      "Excellent customer service",
+      "Very happy with the experience",
+      "Friendly and professional service",
+      "Great experience at Nagarjuna Digitals"
+    ]
+  },
 
-  const PRINT = {
-    both: {
-      lead: [
-        "Print quality at Nagarjuna Digitals is great and the price is fair.",
-        "Nagarjuna Digitals does quality printing at a reasonable price.",
-        "Great printing and fair rates at Nagarjuna Digitals, Kakinada.",
-        "Very good print quality from Nagarjuna Digitals, and the pricing is reasonable.",
-        "Got great quality prints from Nagarjuna Digitals at a fair price.",
-      ],
-      follow: [
-        "The print quality is great and the price was fair.",
-        "Printing came out really well, and the rates are reasonable.",
-        "Very good print quality for the price.",
-        "I liked the print quality, and the pricing felt fair.",
-        "The prints look great and I was charged a reasonable price.",
-        "Quality and price were both good.",
-      ],
-      compact: ["great print quality, fair price", "quality prints at a reasonable price", "prints came out well and rates are fair"],
-    },
-    quality: {
-      lead: [
-        "Print quality at Nagarjuna Digitals is great, though the price is a bit high.",
-        "Nagarjuna Digitals prints very well, but it costs a little more than I expected.",
-        "Great printing at Nagarjuna Digitals, Kakinada, with rates slightly on the higher side.",
-        "Very good print quality from Nagarjuna Digitals. Pricing could be a little lower.",
-        "Got great quality prints from Nagarjuna Digitals, but the price was a bit high for me.",
-      ],
-      follow: [
-        "The print quality is great, though the price is a bit high.",
-        "Printing came out really well, but the rates are slightly on the higher side.",
-        "Very good print quality. I just wish it cost a little less.",
-        "I liked the print quality, but found the pricing a little high.",
-        "The prints look great, even if I paid a bit more than I expected.",
-        "Quality is very good, and the price could be a little lower.",
-      ],
-      compact: ["great print quality, price a bit high", "very good prints but slightly costly", "prints came out well, rates a little high"],
-    },
-    price: {
-      lead: [
-        "Pricing at Nagarjuna Digitals is good, but the print quality was average.",
-        "Nagarjuna Digitals has good rates, though the printing could be better.",
-        "Good price at Nagarjuna Digitals, Kakinada, with average print quality.",
-        "Fair rates at Nagarjuna Digitals. The print quality was just okay.",
-        "Got my printing done at Nagarjuna Digitals at a good price, but the quality was average.",
-      ],
-      follow: [
-        "The price was good, but the print quality was average.",
-        "Rates are reasonable, though the printing could be better.",
-        "Good price. The print quality has some room to improve.",
-        "I liked the pricing, but expected slightly better prints.",
-        "The prints were average, but I was charged a fair price.",
-        "Price is good and the quality is just okay.",
-      ],
-      compact: ["good price, average print quality", "fair rates but the prints were just okay", "reasonable price, print quality can improve"],
-    },
-  };
+  good: {
+    lead: [
+      "Had a good experience at Nagarjuna Digitals, Kakinada.",
+      "Happy with the service at this local printing shop.",
+      "Nagarjuna Digitals provided a good overall experience.",
+      "A reliable place for digital printing in Kakinada.",
+      "Satisfied with the way my order was handled.",
+      "Good customer service from the Nagarjuna Digitals team.",
+      "My experience with this Kakinada printing shop was positive.",
+      "A pleasant experience getting my printing work done here."
+    ],
+    follow: [
+      "The team handled my requirements well.",
+      "Everything went smoothly.",
+      "The staff were helpful and polite.",
+      "Overall, I had no major complaints.",
+      "Good service and a comfortable experience.",
+      "They did a good job with my order."
+    ],
+    compact: [
+      "Good customer service",
+      "Satisfied with the experience",
+      "Helpful and friendly team",
+      "Good experience in Kakinada"
+    ]
+  },
 
-  const RECOMMEND = {
-    yes: [
-      "I'd definitely recommend them to my friends.",
-      "If you need a printing shop in Kakinada, I recommend this one.",
-      "Will surely tell my friends about this shop.",
-      "Recommended for digital printing in Kakinada.",
-      "I'd happily send my friends here.",
-      "Definitely a shop I'd recommend to others.",
-      "Friends looking for a printing shop in Kakinada will hear about it from me.",
+  okay: {
+    lead: [
+      "Had an average experience at Nagarjuna Digitals in Kakinada.",
+      "My experience with this printing shop was okay.",
+      "Nagarjuna Digitals provided a decent service, with room to improve.",
+      "An average experience getting my printing work done here.",
+      "The overall experience was alright.",
+      "Some parts of the service at Nagarjuna Digitals could be improved.",
+      "A decent local printing shop, although my experience was mixed."
     ],
-    probably: [
-      "I'd probably recommend them to friends.",
-      "Worth checking if you need a printing shop in Kakinada.",
-      "I would likely suggest this shop to a friend.",
-      "A shop to consider for digital printing in Kakinada.",
-      "I'd most likely mention them to friends who need printing.",
-      "Would probably point a friend here.",
+    follow: [
+      "There is some room for improvement.",
+      "I hope the experience gets better next time.",
+      "Some aspects could have been handled better.",
+      "The experience was acceptable overall.",
+      "I would like to see improvements in the service."
     ],
-    unsure: [
-      "I'm not sure yet if I'd recommend it to friends.",
-      "Still deciding whether I'd suggest this shop to others.",
-      "I'd want to try them once more before recommending them.",
-      "Can't say yet if I would recommend it.",
-      "Before suggesting it to friends, I'd like to see how another order goes.",
-      "Undecided about recommending it for now.",
+    compact: [
+      "Average customer experience",
+      "Service was okay",
+      "Room for improvement",
+      "Decent overall experience"
+    ]
+  },
+
+  poor: {
+    lead: [
+      "My experience at Nagarjuna Digitals in Kakinada was disappointing.",
+      "I faced some issues with the service at this printing shop.",
+      "My recent experience with Nagarjuna Digitals could have been better.",
+      "There are a few things this Kakinada printing shop could improve.",
+      "I expected a better overall experience with my order."
     ],
-  };
+    follow: [
+      "I hope they take customer feedback seriously.",
+      "Better communication would improve the experience.",
+      "I hope my next experience is better.",
+      "There is room to improve customer satisfaction."
+    ],
+    compact: [
+      "Service needs improvement",
+      "Disappointing experience",
+      "Could have been better",
+      "Room for improvement"
+    ]
+  }
+};
+
+const PRINT = {
+  both: {
+    lead: [
+      "Really happy with the flex printing quality and pricing at Nagarjuna Digitals.",
+      "Great print quality at a reasonable price in Kakinada.",
+      "Impressed with the quality of my prints from Nagarjuna Digitals.",
+      "Good quality digital printing without overspending.",
+      "A good choice for flex printing and digital printing in Kakinada.",
+      "The printing quality and rates both met my expectations.",
+      "Got exactly the print quality I was looking for at a fair price.",
+      "Happy with the printing work and overall value for money."
+    ],
+    follow: [
+      "The finished prints looked great.",
+      "The colours and overall print finish were impressive.",
+      "The pricing felt reasonable for the quality.",
+      "Very satisfied with the final output.",
+      "Would consider them again for my printing needs.",
+      "Good value for money."
+    ],
+    compact: [
+      "Great flex printing quality at a fair price",
+      "Quality prints and reasonable rates",
+      "Happy with the printing and pricing"
+    ]
+  },
+
+  quality: {
+    lead: [
+      "The flex printing quality at Nagarjuna Digitals was great, although I found the price slightly high.",
+      "Really liked the print finish, but the pricing could be more affordable.",
+      "Impressed with the digital printing quality in Kakinada, though the rates were a little higher than expected.",
+      "The prints came out beautifully, but I would prefer slightly lower prices.",
+      "Good quality printing at Nagarjuna Digitals, with some room for better pricing."
+    ],
+    follow: [
+      "The final print quality was impressive.",
+      "I liked the colours and finishing.",
+      "The quality met my expectations.",
+      "I hope they introduce more affordable pricing options.",
+      "Good printing work, although the cost could be lower."
+    ],
+    compact: [
+      "Excellent print quality, slightly expensive",
+      "Great prints, pricing could improve",
+      "Loved the quality, rates felt high"
+    ]
+  },
+
+  price: {
+    lead: [
+      "The pricing at Nagarjuna Digitals was reasonable, although the print quality could improve.",
+      "Affordable flex printing in Kakinada, but I expected a better finish.",
+      "The rates were good, but the final printing quality was average.",
+      "Good pricing for digital printing, with some room to improve the output.",
+      "I liked the affordable rates, although the print quality did not fully meet my expectations."
+    ],
+    follow: [
+      "The pricing was reasonable.",
+      "I hope they improve the print finish.",
+      "The rates were affordable for my order.",
+      "A little more attention to print quality would help.",
+      "The value was good, but the final output could be better."
+    ],
+    compact: [
+      "Reasonable rates, average print quality",
+      "Affordable printing, quality could improve",
+      "Good pricing, needs a better finish"
+    ]
+  },
+
+  neither: {
+    lead: [
+      "My printing experience at Nagarjuna Digitals could have been better.",
+      "I was not fully satisfied with the quality and pricing.",
+      "There is room to improve both the printing output and pricing.",
+      "I expected better value from my printing order in Kakinada.",
+      "The overall printing experience did not meet my expectations."
+    ],
+    follow: [
+      "I hope they work on improving their printing service.",
+      "Better quality and more competitive pricing would help.",
+      "I hope to see improvements in future orders.",
+      "I would appreciate better value for money next time."
+    ],
+    compact: [
+      "Quality and pricing need improvement",
+      "Not fully satisfied with the printing",
+      "Both could be better"
+    ]
+  }
+};
+
+const RECOMMEND = {
+  yes: [
+    "I'd definitely recommend Nagarjuna Digitals to friends looking for printing in Kakinada.",
+    "I'd happily suggest this local printing shop to others.",
+    "Definitely worth recommending for digital printing in Kakinada.",
+    "I'd tell my friends to check out Nagarjuna Digitals.",
+    "Happy to recommend them to anyone looking for flex printing.",
+    "Would gladly recommend this printing shop to others.",
+    "I'd definitely share my experience with friends who need printing."
+  ],
+
+  probably: [
+    "I'd probably recommend Nagarjuna Digitals to someone looking for printing services.",
+    "Worth considering for flex printing in Kakinada.",
+    "I'd most likely suggest this shop to a friend.",
+    "A printing shop worth checking out in Kakinada.",
+    "I would probably recommend them for similar printing needs."
+  ],
+
+  unsure: [
+    "I'd like to try their service again before recommending them.",
+    "Still deciding whether I'd recommend this shop to others.",
+    "I'd need another experience before making a recommendation.",
+    "Not completely sure yet, but there is potential.",
+    "I'd like to see how my next order goes."
+  ],
+
+  no: [
+    "I wouldn't recommend them based on my current experience.",
+    "I think there is room for improvement before recommending them.",
+    "My experience wasn't good enough for me to recommend the shop.",
+    "I'd prefer to see improvements before suggesting them to others."
+  ]
+};
 
   const COMPACT_LEAD = [
     "{s}, {p}.",

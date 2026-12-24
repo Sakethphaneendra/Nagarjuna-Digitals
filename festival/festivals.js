@@ -27,10 +27,10 @@ window.ND_FESTIVALS = {
   // Solemn days (no `look`) never get a lead-up.
   DAYS_BEFORE: 2,
 
-  // The two chips on an ordinary day
+  // The two badges on an ordinary day
   normalChips: [
     { icon: "medal", text: "15 Years of Trust", action: "trust" },
-    { icon: "pin", text: "Kakinada's Printing Partner", action: "map" }
+    { icon: "pin", text: "Cinema Road, Kakinada", action: "map" }
   ],
 
   FIXED: [

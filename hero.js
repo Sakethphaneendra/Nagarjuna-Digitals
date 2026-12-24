@@ -27,7 +27,8 @@
       "No design yet? We'll make one for ₹99 with your flex order.",
       "Design ready? Send it to us on WhatsApp.",
       "We've been printing in Kakinada for 15+ years.",
-      "Shop boards, banners, visiting cards: we print them all."
+      "Shop boards, banners, visiting cards: we print them all.",
+      "In a hurry? Order before 8 PM for same-day printing!"
     ];
     const LEFT = 0.15, RIGHT = 0.8; // how far he can walk on the machine (0 to 1)
     let x = 0.3, tip = 0, walking = false, next = null, busyUntil = 0, poseTimer, sayTimer;
@@ -161,7 +162,7 @@
   })();
 
   // =======================================================
-  // THE TWO CHIPS
+  // THE TWO BADGES
   // =======================================================
   const ICONS = {
     medal: '<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.500-7"/>',
@@ -294,6 +295,27 @@
     header.prepend(g);
   }
 
+  // ---------- Scene: the round drawing behind Leo, and what stands along the floor ----------
+  const visual = hero.querySelector(".hero__visual");
+  function setScene(name) {
+    hero.querySelectorAll(".fest-halo, .fest-edge").forEach((e) => e.remove());
+    const scene = name && window.ND_SCENES?.[name];
+    if (!scene) return;
+    const add = (cls, html, parent) => {
+      const d = document.createElement("div");
+      d.className = cls;
+      d.setAttribute("aria-hidden", "true");
+      d.innerHTML = html;
+      parent.prepend(d);
+    };
+    add("fest-halo" + (scene.turn ? " is-turning" : ""), `<svg viewBox="-200 -200 400 400">${scene.halo}</svg>`, rig);
+    const pieces = Math.ceil(Math.max(screen.width, innerWidth) / 170) + 1;
+    if (!scene.edge) return; // the ordinary day keeps the floor clean
+    const edge = `<svg viewBox="0 0 240 70">${scene.edge}</svg>`.repeat(pieces);
+    add("fest-edge fest-edge--step", edge, visual); // on the step the machine stands on
+    add("fest-edge", edge, visual);                 // along the floor
+  }
+
   // ---------- Falling pieces: a canvas between the wall and the text ----------
   // Runs only while the hero is on screen, and is removed completely on normal days.
   const SIZE = { kite: [13, 23], powder: [10, 30], snow: [2, 5], petal: [6, 10], leaf: [7, 12], confetti: [6, 10], star: [5, 10], spark: [2, 4] };
@@ -329,12 +351,14 @@
         bits.push({ c: pick(look.colors), s: rnd(...SIZE[look.fall]) * 0.85, x, y: y0, vx: Math.cos(an) * v, vy: Math.sin(an) * v, a: an, va: rnd(-5, 5), sway: 0, life: rnd(0.8, 1.4), burst: true });
       }
     }
+    // pieces go faint behind the words: the left side on wide screens, the upper part on phones
+    const clear = (b) => (b.burst ? 1 : Math.min(1, Math.max(0.22, W >= 1000 ? (b.x / W - 0.36) / 0.1 : (b.y / H - 0.46) / 0.1)));
     function draw(b) {
       const s = b.s, kind = look.fall;
       ctx.save();
       ctx.translate(b.x, b.y);
       ctx.fillStyle = ctx.strokeStyle = b.c;
-      ctx.globalAlpha = Math.min(1, b.life * 1.6) * (kind === "powder" ? 0.5 : kind === "snow" ? 0.85 : 1);
+      ctx.globalAlpha = clear(b) * Math.min(1, b.life * 1.6) * (kind === "powder" ? 0.5 : kind === "snow" ? 0.85 : 1);
       ctx.beginPath();
       if (kind === "kite") {
         ctx.rotate(Math.sin(b.a) * 0.35);
@@ -403,26 +427,28 @@
   // PUT IT ON THE PAGE  (runs once the date is known, and when it changes)
   // =======================================================
   // The day itself:  full colours, falling pieces, garland, and Leo dressed for it.
-  // The days before: the normal website with only the garland and a countdown.
-  let current = "";
-  function setLook(name, theDay) {
-    const key = name && `${name}/${theDay ? "day" : "before"}`;
-    if (key === current) return;
-    const sameGarland = name && current.split("/")[0] === name;
-    current = key;
-    if (!sameGarland) {
+  // The days before: the ordinary day with the garland and a countdown.
+  // Ordinary days:   the brand's own calm scene. Solemn days: nothing moves.
+  let current = null, garland = "";
+  function setLook(name, theDay, solemn) {
+    const scene = theDay && name ? name : solemn ? "" : "normal";
+    if (garland !== name) {
+      garland = name;
       header.querySelectorAll(".fest-garland").forEach((g) => {
         g.classList.add("is-leaving");
         setTimeout(() => g.remove(), still ? 0 : 450);
       });
       if (name) hangGarland(LOOKS[name]);
     }
+    if (scene === current) return;
+    current = scene;
     sky?.remove();
     sky = null;
-    dressLeo(theDay && LOOKS[name]?.wear);
-    if (!theDay) return hero.removeAttribute("data-look");
-    hero.dataset.look = name;
-    if (!still) sky = makeSky(LOOKS[name]);
+    setScene(scene);
+    dressLeo(LOOKS[scene]?.wear);
+    if (scene && scene !== "normal") hero.dataset.look = scene;
+    else hero.removeAttribute("data-look");
+    if (LOOKS[scene] && !still) sky = makeSky(LOOKS[scene]);
   }
 
   let first = true;
@@ -431,7 +457,7 @@
     if (stage === "day") {
       const solemn = !main.look; // a solemn day stays plain, even when another festival overlaps
       const look = solemn ? "" : festivals.find((f) => LOOKS[f.look])?.look || "";
-      setLook(look, !!look);
+      setLook(look, !!look, solemn);
       leoLine = main.leo;
       setChip(chips[0], { icon: main.icon, text: festivals.map((f) => f.title).join(" & "), action: solemn ? "leo" : "cheer" });
       setChip(chips[1], { icon: "heart", text: main.chip, action: "leo" });

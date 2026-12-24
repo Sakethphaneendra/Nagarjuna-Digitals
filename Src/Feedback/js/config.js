@@ -15,37 +15,37 @@
     questions: [
       {
         id: "service",
-        title: "Were you satisfied with our service?",
+        title: "Are you happy with our service?",
         options: [
-          { id: "great", emoji: "😍", label: "Very satisfied", pet: "jump" },
-          { id: "good", emoji: "🙂", label: "Satisfied", pet: "wink" },
+          { id: "great", emoji: "😍", label: "Super Happy", pet: "jump" },
+          { id: "good", emoji: "🙂", label: "Pretty Good", pet: "wink" },
           { id: "okay", emoji: "😐", label: "It was okay", pet: "think" },
-          { id: "poor", emoji: "🙁", label: "Not satisfied", pet: "sorry" },
+          { id: "poor", emoji: "🙁", label: "Could be better", pet: "sorry" },
         ],
       },
       {
         id: "recommend",
         title: "Would you recommend our shop to your friends?",
         options: [
-          { id: "yes", emoji: "🤝", label: "Yes, definitely", pet: "jump" },
-          { id: "probably", emoji: "👍", label: "Yes, probably", pet: "wink" },
-          { id: "unsure", emoji: "🤔", label: "Not sure yet", pet: "think" },
-          { id: "no", emoji: "👎", label: "No", pet: "sorry" },
+          { id: "yes", emoji: "🤝", label: "Yes, Absolutely", pet: "jump" },
+          { id: "probably", emoji: "👍", label: "Most likely", pet: "wink" },
+          { id: "unsure", emoji: "🤔", label: "Maybe!", pet: "think" },
+          { id: "no", emoji: "👎", label: "Not this time", pet: "sorry" },
         ],
       },
       {
         id: "print",
         title: "How was our printing quality and pricing?",
         options: [
-          { id: "both", emoji: "✨", label: "Great quality, fair price", pet: "jump" },
+          { id: "both", emoji: "✨", label: "Great quality, Great prices", pet: "jump" },
           { id: "quality", emoji: "🎨", label: "Great quality, price a bit high", pet: "wink" },
-          { id: "price", emoji: "🏷️", label: "Good price, quality was average", pet: "think" },
+          { id: "price", emoji: "🏷️", label: "Good price, quality was satisfied", pet: "think" },
           { id: "neither", emoji: "🛠️", label: "Both could be better", pet: "sorry" },
         ],
       },
     ],
 
     // Any of these answers leads to the "we will improve" screen.
-    unhappyAnswers: { service: "poor", recommend: "no", print: "neither" },
+    unhappyAnswers: { service: "Could be better", recommend: "Not this time", print: "neither" },
   };
 })(globalThis);

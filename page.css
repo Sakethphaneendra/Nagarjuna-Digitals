@@ -37,8 +37,8 @@
 
 @media (max-width: 999px) { .photos { columns: 3; } }
 @media (max-width: 760px) {
-  .page-nav { flex-wrap: wrap; }
-  .page-nav a { padding: 9px 10px 7px; }
+  .page-nav { gap: 0; margin-inline: -4px; }
+  .page-nav a { padding: 12px 4px 9px; font-size: min(14.5px, 3.86vw); }
   .photos { columns: 2; }
   .find { grid-template-columns: minmax(0, 1fr); }
   .price { grid-template-columns: 84px minmax(0, 1fr); align-items: start; }

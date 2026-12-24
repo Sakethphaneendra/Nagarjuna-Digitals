@@ -95,11 +95,12 @@ function starsHTML(rating) {
 })();
 
 // =========================================================
-// STICKY PILL  (Get Directions + Call panels)
+// FLOATING BUTTONS  (Get Directions + Call panels; on phones the panels are sheets you can pull down)
 // =========================================================
 (function () {
   const overlay = document.getElementById("spOverlay");
   const triggers = document.querySelectorAll("[data-open]");
+  const isSheet = () => window.innerWidth < 1024; // same width as in popup.css
   let activePanel = null;
   let lastFocus = null;
 
@@ -115,6 +116,8 @@ function starsHTML(rating) {
     panel.classList.add("is-open");
     panel.setAttribute("aria-hidden", "false");
     overlay.classList.add("is-open");
+    if (isSheet()) document.documentElement.style.overflow = "hidden"; // the page behind stays still
+    panel.classList.toggle("can-drag", isSheet() && panel.scrollHeight <= panel.clientHeight + 1);
     triggers.forEach((b) => b.setAttribute("aria-expanded", String(b.dataset.open === id)));
     activePanel = panel;
 
@@ -126,6 +129,7 @@ function starsHTML(rating) {
     activePanel.classList.remove("is-open");
     activePanel.setAttribute("aria-hidden", "true");
     overlay.classList.remove("is-open");
+    document.documentElement.style.overflow = "";
     triggers.forEach((b) => b.setAttribute("aria-expanded", "false"));
     activePanel = null;
     if (restoreFocus && lastFocus) lastFocus.focus();
@@ -138,6 +142,48 @@ function starsHTML(rating) {
       activePanel && activePanel.id === id ? closePanel() : openPanel(id);
     })
   );
+
+  // Pull the sheet down to close it: far enough, or with a quick flick. Otherwise it springs back.
+  document.querySelectorAll(".sp-panel").forEach((panel) => {
+    let from = null, dy = 0, lastY = 0, lastT = 0, speed = 0;
+    panel.addEventListener("pointerdown", (e) => {
+      if (!isSheet() || panel !== activePanel || !e.isPrimary || e.button || e.target.closest(".sp-close")) return;
+      if (!panel.classList.contains("can-drag") && e.target !== panel && !e.target.closest(".sp-panel__head")) return;
+      from = lastY = e.clientY; lastT = e.timeStamp; dy = speed = 0;
+    });
+    panel.addEventListener("pointermove", (e) => {
+      if (from === null) return;
+      dy = Math.max(0, e.clientY - from);
+      if (!panel.classList.contains("is-dragging")) {
+        if (dy < 8) return; // still a tap
+        panel.classList.add("is-dragging");
+        overlay.classList.add("is-dragging");
+        panel.setPointerCapture(e.pointerId);
+      }
+      if (e.timeStamp > lastT) speed = (e.clientY - lastY) / (e.timeStamp - lastT);
+      lastY = e.clientY; lastT = e.timeStamp;
+      panel.style.transform = `translateY(${dy}px)`;
+      overlay.style.opacity = String(1 - dy / panel.offsetHeight);
+    });
+    const release = (e) => {
+      if (from === null) return;
+      from = null;
+      if (!panel.classList.contains("is-dragging")) return;
+      const close = e.type === "pointerup" && (dy > panel.offsetHeight * 0.25 || speed > 0.6);
+      panel.classList.remove("is-dragging");
+      overlay.classList.remove("is-dragging");
+      void panel.offsetHeight; // glide on from where the finger left it
+      panel.style.transform = overlay.style.opacity = "";
+      if (close) closePanel();
+      // the finger lifted over a button: that was a pull, not a tap
+      const stop = (c) => { c.preventDefault(); c.stopPropagation(); };
+      panel.addEventListener("click", stop, { capture: true, once: true });
+      setTimeout(() => panel.removeEventListener("click", stop, true), 50);
+    };
+    panel.addEventListener("pointerup", release);
+    panel.addEventListener("pointercancel", release);
+    panel.addEventListener("dragstart", (e) => e.preventDefault()); // links are not dragged away
+  });
 
   // Close: X button, overlay click, Escape key
   document.querySelectorAll(".sp-close").forEach((b) => b.addEventListener("click", () => closePanel()));
@@ -407,7 +453,7 @@ function starsHTML(rating) {
     helpGroups: modal.querySelectorAll("[data-help]"),
     summary: $("svcSummary"), total: $("svcTotal"), totalNote: $("svcTotalNote"),
     cta: $("svcCta"), ctaText: $("svcCtaText"),
-    img: $("svcImg"), count: $("svcCount"), empty: $("svcImgEmpty"), thumbs: $("svcThumbs"), prev: $("svcPrev"), next: $("svcNext")
+    strip: $("svcStrip"), fit: $("svcFit"), count: $("svcCount"), empty: $("svcImgEmpty"), thumbs: $("svcThumbs"), prev: $("svcPrev"), next: $("svcNext")
   };
 
   const OFFER = window.ND_OFFER;
@@ -794,13 +840,14 @@ function starsHTML(rating) {
 
     state.images = [];
     el.thumbs.innerHTML = "";
-    el.img.hidden = true;
-    el.img.removeAttribute("src");
+    strip.set([]);
+    setFit(false);
+    el.strip.hidden = el.fit.hidden = true;
     el.empty.hidden = false;
     el.prev.hidden = el.next.hidden = el.thumbs.hidden = el.count.hidden = true;
 
     // skeleton shimmer until the first image arrives (or none exist)
-    const main = el.img.parentElement;
+    const main = el.strip.parentElement;
     let pending = srcs.length;
     main.classList.toggle("is-loading", pending > 0);
     const settle = () => { if (token === galleryToken && --pending <= 0) main.classList.remove("is-loading"); };
@@ -816,8 +863,9 @@ function starsHTML(rating) {
         state.images = srcs.filter((_, n) => loaded[n]);
         drawThumbs();
         // keep image 1 first until the customer browses themselves
-        if (el.img.hidden || !state.browsed) showImage(0);
-        else showImage(state.images.indexOf(current), true);
+        el.empty.hidden = true;
+        el.strip.hidden = el.fit.hidden = false;
+        strip.set(photoList(), state.browsed ? state.images.indexOf(current) : 0);
       };
       probe.src = src;
     });
@@ -831,21 +879,23 @@ function starsHTML(rating) {
       .join("");
   }
 
-  function showImage(i, silent) {
-    const imgs = state.images;
-    if (!imgs.length) return;
-    state.img = (i + imgs.length) % imgs.length;
-    el.empty.hidden = true;
-    el.img.hidden = false;
-    el.img.alt = `${state.fullName} in Kakinada by Nagarjuna Digitals, image ${state.img + 1}`;
-    el.count.textContent = `${state.img + 1} / ${imgs.length}`;
-    if (!silent) {
-      el.img.src = imgs[state.img];
-      el.img.style.animation = "none";
-      void el.img.offsetWidth;
-      el.img.style.animation = "";
-    }
-    el.thumbs.querySelectorAll(".svc-thumb").forEach((t, n) => t.classList.toggle("is-active", n === state.img));
+  // the strip moved to another photo: by a swipe, an arrow, a key or a small photo
+  const strip = ND_PHOTOS.strip(el.strip, (n) => {
+    state.img = n;
+    el.count.textContent = `${n + 1} / ${state.images.length}`;
+    const thumbs = el.thumbs.querySelectorAll(".svc-thumb");
+    thumbs.forEach((t, k) => t.classList.toggle("is-active", k === n));
+    const t = thumbs[n];
+    if (t) el.thumbs.scrollTo({ left: t.offsetLeft - (el.thumbs.clientWidth - t.offsetWidth) / 2, behavior: reduceMotion ? "auto" : "smooth" });
+  });
+  const altText = (n) => `${state.fullName} in Kakinada by Nagarjuna Digitals, image ${n + 1}`;
+  const photoList = () => state.images.map((src, n) => ({ src, alt: altText(n) }));
+
+  // round button on the photo: fill the box (cover) or show all of it (full)
+  function setFit(full) {
+    el.strip.classList.toggle("is-full", full);
+    el.fit.setAttribute("aria-pressed", String(full));
+    el.fit.title = full ? "Fill the box" : "Show the full photo";
   }
 
   // ---------- Events ----------
@@ -909,7 +959,14 @@ function starsHTML(rating) {
   el.name.addEventListener("input", update);
   el.notes.addEventListener("input", update);
 
-  const browse = (i) => { state.browsed = true; showImage(i); };
+  const browse = (i) => { state.browsed = true; strip.go(i); };
+  ["pointerdown", "wheel"].forEach((ev) => el.strip.addEventListener(ev, () => { state.browsed = true; }, { passive: true }));
+  el.fit.addEventListener("click", () => setFit(!el.strip.classList.contains("is-full")));
+  // a tap on the photo opens the sheet with all of them; closing it leaves the popup on the photo last seen
+  el.strip.addEventListener("click", (e) => {
+    if (!e.target.closest(".strip__slide")) return;
+    ND_PHOTOS.open({ title: state.fullName, photos: photoList(), at: state.img, onClose: (n) => strip.go(n, false) });
+  });
   el.prev.addEventListener("click", () => browse(state.img - 1));
   el.next.addEventListener("click", () => browse(state.img + 1));
   el.thumbs.addEventListener("click", (e) => {
@@ -919,7 +976,7 @@ function starsHTML(rating) {
 
   modal.querySelectorAll("[data-svc-close]").forEach((b) => b.addEventListener("click", closeService));
   document.addEventListener("keydown", (e) => {
-    if (!modal.classList.contains("is-open")) return;
+    if (!modal.classList.contains("is-open") || ND_PHOTOS.isOpen) return; // the photo sheet has its own keys
     if (e.key === "Escape") closeService();
     if (e.key === "Tab") keepFocusIn(modal.querySelector(".svc-modal__dialog"), e);
     const typing = e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA";
@@ -936,24 +993,27 @@ function starsHTML(rating) {
   const viewer = document.getElementById("viewer");
   if (!wall || !viewer) return;
 
-  // TO ADD PHOTOS: put them in Src/OurWork named ProofOfWork10.webp, ProofOfWork11.webp and so on,
-  // then set PHOTO_COUNT to the last number. A caption in CAPTIONS is optional.
-  const PHOTO_COUNT = 9;
+  // TO ADD PHOTOS: just put them in Src/OurWork named ProofOfWork12.webp, ProofOfWork13.webp and so on.
+  // The page finds them by itself (findNew below). A caption in CAPTIONS is optional.
+  const PHOTO_COUNT = 11; // photos known here; anything after this number is looked for
   const PER_PAGE = 9;
   const CAPTIONS = {
     1: "Roll-up standee for a health talk", 2: "Little Krishna sun board cut-outs", 3: "Sale board outside a store",
     4: "Baby photo cut-out", 5: "Roadside hoarding for a college", 6: "Wedding flex design",
-    7: "Ring ceremony welcome board", 8: "Festive offer cut-out", 9: "Rolling board for a salon"
+    7: "Ring ceremony welcome board", 8: "Festive offer cut-out", 9: "Rolling board for a salon",
+    10: "Event backdrop with sponsor logos", 11: "Wedding stage backdrop"
   };
   // optional small copies in Src/Home (faster to load): file, width, height
   const SMALL = {
     1: ["work1", 640, 853], 2: ["work2", 736, 783], 3: ["work3", 640, 757], 4: ["work4", 640, 969], 5: ["flex", 840, 1120],
-    6: ["work6", 1024, 1536], 7: ["work7", 640, 1023], 8: ["work8", 640, 648], 9: ["work9", 640, 960]
+    6: ["work6", 1024, 1536], 7: ["work7", 640, 1023], 8: ["work8", 640, 648], 9: ["work9", 640, 960],
+    10: ["../OurWork/ProofOfWork10", 643, 787], 11: ["../OurWork/ProofOfWork11", 736, 783]
   };
-  const photos = Array.from({ length: PHOTO_COUNT }, (_, i) => {
-    const [small, w, h] = SMALL[i + 1] || [`../OurWork/ProofOfWork${i + 1}`, 640, 853];
-    return { img: `ProofOfWork${i + 1}`, small, w, h, text: CAPTIONS[i + 1] || "Printed by Nagarjuna Digitals" };
-  }).concat([
+  const photo = (n) => {
+    const [small, w, h] = SMALL[n] || [`../OurWork/ProofOfWork${n}`, 640, 853];
+    return { img: `ProofOfWork${n}`, small, w, h, text: CAPTIONS[n] || "Printed by Nagarjuna Digitals" };
+  };
+  const photos = Array.from({ length: PHOTO_COUNT }, (_, i) => photo(i + 1)).concat([
     { img: "../Services/SunBoards/SunBoardsServiceImg1", small: "work10", w: 640, h: 969, text: "Life-size sun board cut-out" },
     { img: "../Services/ShopBoards/ShopBoardsServiceImg2", small: "work14", w: 640, h: 640, text: "Backlit menu boards for a café" },
     { img: "../Services/FlexPrinting/FlexPrintingServiceImg4", small: "work12", w: 572, h: 810, text: "Photo frame standee for a marathon" },
@@ -968,15 +1028,15 @@ function starsHTML(rating) {
     return a;
   };
   let deck = shuffle(photos);
-  let all = [];   // the photos on screen now
+  let all = [];   // every photo in viewing order: the ones on screen first
   function deal() {
     const next = deck.splice(0, PER_PAGE);
     if (next.length < Math.min(PER_PAGE, photos.length)) {
       deck = shuffle(photos.filter((p) => !next.includes(p)));
       next.push(...deck.splice(0, PER_PAGE - next.length));
     }
-    all = next;
-    wall.innerHTML = all.map((p, i) => `
+    all = [...next, ...shuffle(photos.filter((p) => !next.includes(p)))];
+    wall.innerHTML = next.map((p, i) => `
       <button type="button" class="shot" data-n="${i}">
         <span class="shot__frame"><img src="Src/Home/${p.small}.webp" alt="" width="${p.w}" height="${p.h}" loading="lazy" decoding="async"></span>
         <span class="shot__text">${escapeHTML(p.text)}</span>
@@ -993,48 +1053,40 @@ function starsHTML(rating) {
   deal();
 
   const more = document.getElementById("workMore");
+  let browsed = false;
   more.hidden = photos.length <= PER_PAGE;
   more.addEventListener("click", () => {
+    browsed = true;
     deal();
     document.getElementById("our-work").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
     wall.querySelector(".shot").focus({ preventScroll: true });
   });
 
-  // ---------- viewer ----------
-  const img = document.getElementById("viewerImg");
-  let at = 0;
-  function show(n) {
-    at = (n + all.length) % all.length;
-    img.src = `Src/OurWork/${all[at].img}.webp`;
-    img.alt = all[at].text;
-    document.getElementById("viewerText").textContent = all[at].text;
-    document.getElementById("viewerCount").textContent = `${at + 1} of ${all.length}`;
+  // Looks for photos added after PHOTO_COUNT, four numbers at a time, until four in a row are missing
+  async function findNew() {
+    const found = [];
+    for (let n = PHOTO_COUNT + 1; n < 400; n += 4) {
+      const hits = await Promise.all([n, n + 1, n + 2, n + 3].map((k) =>
+        fetch(`Src/OurWork/ProofOfWork${k}.webp`, { method: "HEAD" })
+          .then((r) => r.ok && (r.headers.get("content-type") || "").startsWith("image") && k).catch(() => false)));
+      if (!hits.some(Boolean)) break;
+      found.push(...hits.filter(Boolean).map(photo));
+    }
+    if (!found.length) return;
+    photos.push(...found);
+    deck = shuffle([...deck, ...found]);
+    all.push(...shuffle(found));
+    more.hidden = photos.length <= PER_PAGE;
+    // nobody has reached the wall yet: deal again so the new photos can be in the first nine
+    if (!browsed && !viewer.open && wall.getBoundingClientRect().top > window.innerHeight) { deck = shuffle(photos); deal(); }
   }
+  if (location.protocol.startsWith("http")) window.addEventListener("load", findNew, { once: true });
+
+  // a tap opens the photos in full, starting with the one tapped
   wall.addEventListener("click", (e) => {
     const b = e.target.closest("[data-n]");
-    if (!b) return;
-    show(Number(b.dataset.n));
-    viewer.showModal();
-    document.documentElement.style.overflow = "hidden";
+    if (b) ND_PHOTOS.open({ title: "Our Work", at: Number(b.dataset.n), photos: all.map((p) => ({ src: `Src/OurWork/${p.img}.webp`, alt: p.text, text: p.text })) });
   });
-  viewer.addEventListener("close", () => { document.documentElement.style.overflow = ""; img.removeAttribute("src"); });
-  viewer.querySelector(".viewer__btn--prev").addEventListener("click", () => show(at - 1));
-  viewer.querySelector(".viewer__btn--next").addEventListener("click", () => show(at + 1));
-  viewer.querySelector(".viewer__btn--close").addEventListener("click", () => viewer.close());
-  viewer.addEventListener("click", (e) => { if (e.target === viewer || e.target.tagName === "FIGURE") viewer.close(); });
-  viewer.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowRight") show(at + 1);
-    if (e.key === "ArrowLeft") show(at - 1);
-  });
-  // swipe on phones (the arrows do the same)
-  let x0 = null;
-  viewer.addEventListener("touchstart", (e) => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
-  viewer.addEventListener("touchend", (e) => {
-    if (x0 === null) return;
-    const dx = e.changedTouches[0].clientX - x0;
-    if (Math.abs(dx) > 50) show(at + (dx < 0 ? 1 : -1));
-    x0 = null;
-  }, { passive: true });
 })();
 
 // =========================================================
@@ -1078,7 +1130,6 @@ function starsHTML(rating) {
   const nav = document.getElementById("siteNav");
   const toggle = document.getElementById("navToggle");
   const pill = document.getElementById("stickyPill");
-  const contact = document.getElementById("contact");
   if (!header || !nav || !toggle) return;
 
   // phone menu: full screen under the header, the page behind it is switched off
@@ -1108,7 +1159,7 @@ function starsHTML(rating) {
     })
   );
 
-  // on scroll: header line, current menu link, and the pill (hidden over the hero and the contact section)
+  // on scroll: header line and current menu link
   const links = [...nav.querySelectorAll('.site-nav__links a[href^="#"]')];
   const sections = links.map((a) => ({ a, el: document.querySelector(a.getAttribute("href")) })).filter((x) => x.el);
   let ticking = false;
@@ -1122,7 +1173,6 @@ function starsHTML(rating) {
       a.classList.toggle("is-active", a === current.a);
       a === current.a ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current");
     });
-    if (pill) pill.classList.toggle("is-hidden", window.scrollY < window.innerHeight * 0.5 || contact.getBoundingClientRect().top < window.innerHeight * 0.7);
   }
   const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
   window.addEventListener("scroll", queue, { passive: true });
