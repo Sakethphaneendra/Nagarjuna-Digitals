@@ -20,6 +20,11 @@ test("sitemap starts with its XML line, robots allows Google", () => {
   assert.ok(read("sitemap.xml").startsWith("<?xml"));
   assert.match(read("robots.txt"), /Sitemap: https:\/\/ndflex\.in\/sitemap\.xml/); assert.doesNotMatch(read("robots.txt"), /Disallow: \/\s/);
 });
+test("the Google rating is the same everywhere on the homepage", () => {
+  const top = html.match(/<b>([\d.]+) out of 5<\/b> on Google/)[1];
+  assert.equal(html.match(/id="avgScore">([\d.]+)</)[1], top);
+  assert.match(html, /id="reviewCounts">\d+<\/b> Google reviews/);   // an exact number, never "300+"
+});
 test("business details for Google are valid", () => {
   const data = JSON.parse(html.match(/ld\+json">([\s\S]*?)<\/script>/)[1]);
   assert.equal(data["@graph"][0].address.addressLocality, "Kakinada");

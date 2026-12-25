@@ -88,10 +88,10 @@ function starsHTML(rating) {
   document.getElementById("quoteNext").addEventListener("click", () => show(at + 1, true));
   show(0);
 
-  // the score and the number of reviews are written in index.html (your real Google numbers)
+  // the score and the number of reviews are written in index.html (your real Google numbers: 4.5 from 34 reviews on 25 December 2026; update both when Google changes)
   const score = parseFloat(document.getElementById("avgScore").textContent) || 5;
   document.getElementById("avgStars").innerHTML = `${starsHTML(0)}<i>${starsHTML(5)}</i>`;
-  document.querySelector("#avgStars i").style.width = `${(score / 5) * 100}%`; // 4.7 fills 94% of the row
+  document.querySelector("#avgStars i").style.width = `${(score / 5) * 100}%`; // 4.5 fills 90% of the row
 })();
 
 // =========================================================
