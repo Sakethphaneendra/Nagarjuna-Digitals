@@ -1015,7 +1015,7 @@ function starsHTML(rating) {
   };
   // optional small copies in Src/Home (faster to load): file, width, height
   const SMALL = {
-    1: ["work1", 640, 853], 2: ["work5", 736, 783], 3: ["work3", 640, 757], 4: ["work4", 640, 969], 5: ["flex", 840, 1120],
+    1: ["work1", 640, 853], 2: ["work2", 736, 783], 3: ["work3", 640, 757], 4: ["work4", 640, 969], 5: ["flex", 840, 1120],
     6: ["work6", 1024, 1536], 7: ["work7", 640, 1023], 8: ["work8", 640, 648], 9: ["work9", 640, 960],
     10: ["../OurWork/ProofOfWork10", 643, 787], 11: ["../OurWork/ProofOfWork11", 736, 783]
   };
