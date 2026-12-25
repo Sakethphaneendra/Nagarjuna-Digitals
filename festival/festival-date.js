@@ -11,12 +11,8 @@ window.NDFestivalDate = (function () {
   let testDate = null;         // only kept in memory: a refresh always returns to today
   let shown = null;
 
-  const formatter = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" });
-  function indiaDate(date) {
-    const p = {};
-    formatter.formatToParts(date).forEach((x) => (p[x.type] = x.value));
-    return `${p.year}-${p.month}-${p.day}`;
-  }
+  // India is always UTC+5:30, so adding that is enough (loading time zones is slow on phones)
+  const indiaDate = (date) => new Date(date.getTime() + 198e5).toISOString().slice(0, 10);
   function isDate(ymd) {
     if (!/^\d{4}-\d\d-\d\d$/.test(ymd || "")) return false;
     const d = new Date(ymd + "T00:00:00Z");

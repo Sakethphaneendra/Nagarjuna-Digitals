@@ -49,6 +49,14 @@ ul { list-style: none; }
 
 .wrap { max-width: 1440px; margin: 0 auto; padding: 0 var(--gutter); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Sections further down the homepage are laid out when the visitor comes near them, so the first
+   screen appears sooner. --tall: about how high each one is until then (phone, then computer). */
+.later { content-visibility: auto; contain-intrinsic-size: auto var(--tall, 1000px); }
+.is-whole .later { content-visibility: visible; }
+#services { --tall: 3180px; } #our-work { --tall: 1720px; } #why { --tall: 1610px; } #reviews { --tall: 960px; } #faq { --tall: 810px; } #contact { --tall: 1485px; }
+.site-footer { --tall: 1120px; }
+@media (min-width: 700px) { #services { --tall: 2050px; } #our-work { --tall: 2400px; } #why { --tall: 1750px; } #reviews { --tall: 900px; } #faq { --tall: 650px; } #contact { --tall: 910px; } .site-footer { --tall: 830px; } }
+
 .skip { position: fixed; z-index: 2000; left: 12px; top: 12px; padding: 12px 18px; background: var(--ink); color: #fff; transform: translateY(-200%); }
 .skip:focus { transform: none; }
 

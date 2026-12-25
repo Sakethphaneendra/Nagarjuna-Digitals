@@ -245,8 +245,8 @@ function starsHTML(rating) {
       { id: "star", label: "Star Flex", tag: "Premium" }
     ],
     custom: true,                                   // show the "Custom Size" option
-    // Design add-on (or { free: true } when designing is included): 1st design ₹99, each extra design +₹50, never more than ₹500 in total
-    design: { mrp: 249, first: 99, extra: 50, max: 500 }
+    // Design add-on (or { free: true } when designing is included): 1st design ₹100, each extra design +₹50, never more than ₹500 in total
+    design: { mrp: 249, first: 100, extra: 50, max: 500 }
   };
 
   // Popup images: each service has its own folder in Src/Services, up to 10 images each
@@ -281,7 +281,7 @@ function starsHTML(rating) {
    
     {
       id: "banner", te: "బ్యానర్లు", line: "Outdoor banners with eyelets, ready to hang",
-      price: "From ₹100", photo: "banner", alt: "Printed entrance arch and banners at an event",
+      price: "From ₹150", photo: "banner", alt: "Printed entrance arch and banners at an event",
       file: "Banners", name: "Banners",
       type: "order",
       desc: "Weather-resistant outdoor banners with eyelets, ready to hang for sales, openings and events."
@@ -305,7 +305,7 @@ function starsHTML(rating) {
       file: "SunBoards", name: "Sun Boards",
       type: "order",
       desc: "Premium Sun Board printing with a premium sticker applied to a 3mm foam board. Includes professional shape cutting and final finishing.",
-      features: ["Premium sticker on 3mm foam board", "Custom shape cutting included", "Professional finishing, ready to display", "2 × 3 ft: ₹900, or ₹999 with our design"],
+      features: ["Premium sticker on 3mm foam board", "Custom shape cutting included", "Professional finishing, ready to display", "2 × 3 ft: ₹900, or ₹1,000 with our design"],
       qualityLabel: "Material",
       qualities: [{ id: "sunboard", label: "3mm Sun Board", tag: "₹150 / sq.ft" }],
       byWidth: false,
@@ -626,7 +626,7 @@ function starsHTML(rating) {
   const areaNote = (cfg, w, h, rate) =>
     `${num(w)} × ${num(h)} ${cfg.unit} = ${num(w * h)} sq.${cfg.unit} × ${inr(rate)}`;
 
-  // 1st design ₹99, every extra design +₹50, capped at ₹500
+  // 1st design ₹100, every extra design +₹50, capped at ₹500
   function designCost(d, n) {
     if (d.free) return 0;
     return Math.min(d.max, d.first + d.extra * (n - 1));
@@ -1087,10 +1087,14 @@ function starsHTML(rating) {
     deck = shuffle([...deck, ...found]);
     all.push(...shuffle(found));
     more.hidden = photos.length <= PER_PAGE;
+    // (not while a link is jumping down the page: other photos have other heights, so it would land wrong)
     // nobody has reached the wall yet: deal again so the new photos can be in the first nine
-    if (!browsed && !viewer.open && wall.getBoundingClientRect().top > window.innerHeight) { deck = shuffle(photos); deal(); }
+    if (!browsed && !viewer.open && !document.documentElement.classList.contains("is-whole") && wall.getBoundingClientRect().top > window.innerHeight) { deck = shuffle(photos); deal(); }
   }
-  if (location.protocol.startsWith("http")) window.addEventListener("load", findNew, { once: true });
+  // only once the visitor comes towards the wall, so the first screen loads without this
+  if (location.protocol.startsWith("http") && "IntersectionObserver" in window) {
+    new IntersectionObserver((en, io) => { if (en.some((e) => e.isIntersecting)) { io.disconnect(); findNew(); } }, { rootMargin: "1800px 0px" }).observe(document.getElementById("our-work"));
+  }
 
   // a tap opens the photos in full, starting with the one tapped
   wall.addEventListener("click", (e) => {
@@ -1187,7 +1191,12 @@ function starsHTML(rating) {
   const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
   window.addEventListener("scroll", queue, { passive: true });
   window.addEventListener("resize", queue);
-  update();
+  queue();
+
+  // A link that jumps down the page: lay everything out first, so it lands in the right place
+  const whole = () => document.documentElement.classList.add("is-whole");
+  if (location.hash.length > 1) whole();
+  document.addEventListener("click", (e) => { if (e.target.closest('a[href^="#"]:not([data-scroll-top]), #heroChips button')) whole(); }, true);
 
   // footer year
   // the web font is requested without blocking the first paint, then switched on here

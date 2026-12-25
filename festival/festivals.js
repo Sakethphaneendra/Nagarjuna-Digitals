@@ -40,7 +40,7 @@ window.ND_FESTIVALS = {
     { name: "Independence Day", from: "08-15", look: "india", icon: "flag", chip: "Saluting our nation", leo: "Jai Hind! Need a banner for the event?" },
     { name: "Gandhi Jayanti", from: "10-02", look: "india", icon: "glasses", chip: "Remembering the Mahatma", leo: "Truth and peace to everyone today." },
     { name: "Christmas", from: "12-25", look: "xmas", icon: "tree", chip: "Joy to you and your family", leo: "Merry Christmas! Star banners, anyone?" },
-    { name: "New Year's Eve", from: "12-31", before: 0, look: "party", icon: "spark", chip: "See you on the other side", leo: "Party tonight? Your banner starts at ₹100." }
+    { name: "New Year's Eve", from: "12-31", before: 0, look: "party", icon: "spark", chip: "See you on the other side", leo: "Party tonight? Your banner starts at ₹150." }
   ],
 
   MOVABLE: [

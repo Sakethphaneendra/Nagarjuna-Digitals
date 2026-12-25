@@ -12,7 +12,7 @@ test("each page is exactly what tools/pages.js writes (run it after a price chan
 });
 test("prices on the service pages match the order popup", () => {
   const js = read("script.js");
-  for (const code of [`card: ${PRICE.cards}`, `sunboard: ${PRICE.sunboard}`, `standee: ${PRICE.standee}`, `vinyl: ${PRICE.vinyl}`, `normal: ${PRICE.a4}`, `normal: ${PRICE.a3}`, `first: ${PRICE.design}`, `Renting is ₹${PRICE.standeeRent}`, `₹${PRICE.sunboard2x3design} with our design`]) assert.ok(js.includes(code), code);
+  for (const code of [`card: ${PRICE.cards}`, `sunboard: ${PRICE.sunboard}`, `standee: ${PRICE.standee}`, `vinyl: ${PRICE.vinyl}`, `normal: ${PRICE.a4}`, `normal: ${PRICE.a3}`, `first: ${PRICE.design}`, `Renting is ₹${PRICE.standeeRent}`, `₹${PRICE.sunboard2x3design.toLocaleString("en-IN")} with our design`]) assert.ok(js.includes(code), code);
 });
 test("titles, descriptions and headings are unique and a good length", () => {
   const seen = { title: new Set(), desc: new Set(), h1: new Set() };

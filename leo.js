@@ -25,15 +25,15 @@
 
   // What he says when tapped, one after another. Edit freely.
   const TIPS = [
-    "Flex prints start at just ₹100!",
+    "Flex prints start at just ₹150!",
     ...(window.ND_OFFER?.active ? ["We're 15! Add code ND15 to your order for 15% off."] : []),
-    "No design yet? We'll make one for ₹99 with your flex order.",
+    "No design yet? We'll make one for ₹100 with your flex order.",
     "Design ready? Send it to us on WhatsApp.",
     "We've been printing in Kakinada for 15+ years.",
     "Shop boards, banners, visiting cards: we print them all.",
     "In a hurry? Order before 8 PM for same-day printing!"
   ];
-  const SIGN = "Flex from ₹100"; // written on his little banner while he stands on the machine
+  const SIGN = "Flex from ₹150"; // written on his little banner while he stands on the machine
 
   let pet = null, here = false; // here: he has made his entrance
   let hello = "Hi, I'm Leo! Tap me.", tip = 0, calm = false, clothes = null;
@@ -330,8 +330,11 @@
     y = places[on].y(x);
     show();
   }
+  const covered = () => document.documentElement.classList.contains("fb-open");
   function enter() {
+    if (covered()) return document.addEventListener("feedback:toggle", enter, { once: true });
     measure();
+    pet.start();
     const greet = () => { still ? wink() : wave(); talk(hello, 6000); };
     leo.classList.remove("is-waiting");
     here = true;
@@ -353,9 +356,7 @@
       resize();
       if (clothes) pet.wear(...clothes);
       if (!(await pet.ready)) return picture();
-      const covered = () => document.documentElement.classList.contains("fb-open");
-      if (!covered()) pet.start();
-      document.addEventListener("feedback:toggle", () => (covered() ? pet.rest() : pet.start()));
+      document.addEventListener("feedback:toggle", () => { if (here) covered() ? pet.rest() : pet.start(); });
       let known = stage.offsetWidth + "x" + stage.offsetHeight;
       new ResizeObserver(() => { const is = stage.offsetWidth + "x" + stage.offsetHeight; if (is !== known) { known = is; resize(); } }).observe(stage);
       if (!("IntersectionObserver" in window)) return enter();

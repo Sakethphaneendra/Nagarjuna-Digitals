@@ -53,7 +53,7 @@ test("each page has its own title and address, a homepage link and a sitemap lin
 });
 test("the price page matches the prices in script.js", () => {
   const js = read("script.js") + read("flex-prices.js"), page = read("services/index.html");
-  for (const [code, shown] of [["3: 100,", "₹100"], ["6: 350,", "₹350"], ["10: 899,", "₹899"], ["10: 1000,", "₹1,000"], ["card: 500", "₹500"], ["sunboard: 150", "₹150 per sq.ft"], ["standee: 1999", "₹1,999"], ["normal: 40", "₹40"], ["normal: 75", "₹75"], ["₹30 / sq.ft", "₹30 per sq.ft"]]) {
+  for (const [code, shown] of [["3: 150,", "₹150"], ["6: 400,", "₹400"], ["10: 950,", "₹950"], ["10: 1400,", "₹1,400"], ["card: 500", "₹500"], ["sunboard: 150", "₹150 per sq.ft"], ["standee: 1999", "₹1,999"], ["normal: 40", "₹40"], ["normal: 75", "₹75"], ["₹30 / sq.ft", "₹30 per sq.ft"]]) {
     assert.ok(js.includes(code), "changed in script.js or flex-prices.js, update services/index.html too: " + code); assert.ok(page.includes(`<b>${shown}</b>`), shown);
   }
 });

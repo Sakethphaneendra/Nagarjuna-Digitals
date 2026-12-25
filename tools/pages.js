@@ -12,7 +12,7 @@ global.window = global.window || {};
 require("../flex-prices.js");
 const FLEX = global.window.ND_FLEX;
 
-const PRICE = { cards: 500, sunboard: 150, sunboard2x3design: 999, standee: 1999, standeeRent: 399, vinyl: 30, a4: 40, a3: 75, design: 99 };
+const PRICE = { cards: 500, sunboard: 150, sunboard2x3design: 1000, standee: 1999, standeeRent: 399, vinyl: 30, a4: 40, a3: 75, design: 100 };
 const rs = (n) => "₹" + n.toLocaleString("en-IN");
 const flex = (w, h) => rs(FLEX.table[w][h]);
 const perFoot = Object.entries(FLEX.table).flatMap(([w, row]) => Object.entries(row).map(([h, p]) => p / (w * h)));

@@ -16,8 +16,14 @@
     // blocks that arrive together follow each other
     seen.filter((s) => s.isIntersecting).forEach((s, i) => { s.target.style.animationDelay = Math.min(i, 3) * 90 + "ms"; show(s.target); });
   }, { rootMargin: "0px 0px -9% 0px" });
-  document.querySelectorAll(BLOCKS).forEach((el) => {
-    if (el.getBoundingClientRect().top < window.innerHeight) return; // already on screen: leave it alone
+  // Measure first, change after. A section that is not laid out yet (.later) is measured as a whole.
+  const tops = new Map();
+  const top = (el) => { if (!tops.has(el)) tops.set(el, el.getBoundingClientRect().top); return tops.get(el); };
+  const below = [...document.querySelectorAll(BLOCKS)].filter((el) => {
+    const section = el.closest(".later");
+    return (section && top(section) >= window.innerHeight) || top(el) >= window.innerHeight; // already on screen: leave it alone
+  });
+  below.forEach((el) => {
     el.classList.add("rises");
     el.addEventListener("animationend", (e) => { if (e.target === el && e.animationName === "rise") { el.classList.remove("rises", "is-risen"); el.style.animationDelay = ""; } });
     el.addEventListener("focusin", () => show(el), { once: true }); // reached with the keyboard
