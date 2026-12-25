@@ -401,7 +401,7 @@ function starsHTML(rating) {
   const listed = services.filter((s) => s.line);
   const rowHTML = (s, attrs, tag = "button") => `
     <li><${tag} class="row" ${attrs}>
-      <img src="Src/Home/${s.photo}.webp" alt="" width="160" height="160" loading="lazy" decoding="async">
+      <img src="Src/Home/thumb/${s.photo}.webp" alt="" width="160" height="160" loading="lazy" decoding="async">
       <span class="row__name">${escapeHTML(s.name)} <span lang="te">${s.te}</span></span>
       <span class="row__line">${s.line}</span>
       <span class="row__price">${s.price}</span>
@@ -909,6 +909,15 @@ function starsHTML(rating) {
     e.preventDefault();
     openService(btn.dataset.svcOpen, { size: btn.dataset.size, quality: btn.dataset.quality });
   });
+  // Links from the service pages: ndflex.in/#order-cards opens that service's popup
+  function openFromAddress() {
+    const asked = location.hash.match(/^#order-([a-z]+)$/);
+    if (!asked) return;
+    history.replaceState(null, "", location.pathname + location.search);
+    openService(asked[1]);
+  }
+  document.addEventListener("DOMContentLoaded", openFromAddress);
+  window.addEventListener("hashchange", openFromAddress);
 
   el.sizes.addEventListener("click", (e) => {
     const b = e.target.closest("[data-size]");

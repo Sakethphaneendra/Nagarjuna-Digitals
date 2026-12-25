@@ -1,37 +1,87 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-
   <url>
     <loc>https://ndflex.in/</loc>
-    <lastmod>2026-12-24</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-
-    <image:image>
-      <image:loc>https://ndflex.in/logo-512.png</image:loc>
-      <image:title>Nagarjuna Digitals - Flex Printing in Kakinada</image:title>
-    </image:image>
-
-    <image:image>
-      <image:loc>https://ndflex.in/Src/Services/FlexPrinting/flex_serviceImage.png</image:loc>
-      <image:title>Professional Flex Printing Machine at Nagarjuna Digitals, Kakinada</image:title>
-    </image:image>
-
+    <lastmod>2026-12-25</lastmod>
+    <image:image><image:loc>https://ndflex.in/Src/FlexMachine-1200.webp</image:loc></image:image>
   </url>
-
   <url>
     <loc>https://ndflex.in/services/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </url>
-
+  <url>
+    <loc>https://ndflex.in/flex-banner-printing/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <image:image><image:loc>https://ndflex.in/Src/Pages/banner-wedding.webp</image:loc></image:image>
+    <image:image><image:loc>https://ndflex.in/Src/Pages/banner-cinema.webp</image:loc></image:image>
+    <image:image><image:loc>https://ndflex.in/Src/Pages/banner-hoarding.webp</image:loc></image:image>
+    <image:image><image:loc>https://ndflex.in/Src/Pages/banner-arch.webp</image:loc></image:image>
+    <image:image><image:loc>https://ndflex.in/Src/Pages/banner-haldi.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://ndflex.in/visiting-cards/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <image:image><image:loc>https://ndflex.in/Src/Pages/cards-telugu.webp</image:loc></image:image>
+    <image:image><image:loc>https://ndflex.in/Src/Pages/cards-stack.webp</image:loc></image:image>
+    <image:image><image:loc>https://ndflex.in/Src/Pages/cards-shaped.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://ndflex.in/sunboard-printing/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <image:image><image:loc>https://ndflex.in/Src/Pages/sunboard-boy.webp</image:loc></image:image>
+    <image:image><image:loc>https://ndflex.in/Src/Pages/sunboard-krishna.webp</image:loc></image:image>
+    <image:image><image:loc>https://ndflex.in/Src/Pages/sunboard-offer.webp</image:loc></image:image>
+    <image:image><image:loc>https://ndflex.in/Src/Pages/sunboard-drink.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://ndflex.in/rollup-standees/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <image:image><image:loc>https://ndflex.in/Src/Pages/standee-hiring.webp</image:loc></image:image>
+    <image:image><image:loc>https://ndflex.in/Src/Pages/standee-health.webp</image:loc></image:image>
+    <image:image><image:loc>https://ndflex.in/Src/Pages/standee-expo.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://ndflex.in/vinyl-stickers/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <image:image><image:loc>https://ndflex.in/Src/Pages/vinyl-uses.webp</image:loc></image:image>
+    <image:image><image:loc>https://ndflex.in/Src/Pages/vinyl-car.webp</image:loc></image:image>
+    <image:image><image:loc>https://ndflex.in/Src/Pages/vinyl-wall.webp</image:loc></image:image>
+    <image:image><image:loc>https://ndflex.in/Src/Pages/vinyl-peel.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://ndflex.in/poster-printing/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <image:image><image:loc>https://ndflex.in/Src/Pages/poster-wall.webp</image:loc></image:image>
+    <image:image><image:loc>https://ndflex.in/Src/Pages/poster-cricket.webp</image:loc></image:image>
+    <image:image><image:loc>https://ndflex.in/Src/Pages/banner-haldi.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://ndflex.in/shop-boards/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <image:image><image:loc>https://ndflex.in/Src/Pages/board-backlit.webp</image:loc></image:image>
+    <image:image><image:loc>https://ndflex.in/Src/Pages/board-menu.webp</image:loc></image:image>
+    <image:image><image:loc>https://ndflex.in/Src/Pages/board-pavement.webp</image:loc></image:image>
+    <image:image><image:loc>https://ndflex.in/Src/Pages/board-hoarding.webp</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://ndflex.in/choose-flex-printing-shop/</loc>
+    <lastmod>2026-12-25</lastmod>
+  </url>
   <url>
     <loc>https://ndflex.in/our-work/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
+    <image:image><image:loc>https://ndflex.in/Src/Home/work10.webp</image:loc></image:image>
+    <image:image><image:loc>https://ndflex.in/Src/Home/work14.webp</image:loc></image:image>
+    <image:image><image:loc>https://ndflex.in/Src/Home/work3.webp</image:loc></image:image>
+    <image:image><image:loc>https://ndflex.in/Src/Home/work12.webp</image:loc></image:image>
+    <image:image><image:loc>https://ndflex.in/Src/Home/work11.webp</image:loc></image:image>
+    <image:image><image:loc>https://ndflex.in/Src/Home/work13.webp</image:loc></image:image>
+    <image:image><image:loc>https://ndflex.in/Src/Home/work1.webp</image:loc></image:image>
+    <image:image><image:loc>https://ndflex.in/Src/Home/work8.webp</image:loc></image:image>
   </url>
-
   <url>
     <loc>https://ndflex.in/contact/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-25</lastmod>
   </url>
 </urlset>

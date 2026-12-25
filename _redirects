@@ -10,5 +10,6 @@ https://nagarjunadigitals.netlify.app/*  https://ndflex.in/:splat  301!
 # (Any other unknown address already gets 404.html with a real 404 status from Netlify.)
 /docs/*       /404.html  404!
 /tests/*      /404.html  404!
+/tools/*      /404.html  404!
 /Src/Feedback/tests/*  /404.html  404!
 /.gitignore   /404.html  404!

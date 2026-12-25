@@ -34,7 +34,7 @@ test("unknown addresses give the custom page with status 404", async () => {
   }
 });
 test("project files are not served, and folders cannot be escaped", async () => {
-  for (const p of ["/docs/SECURITY-AUDIT.md", "/tests/serve.js", "/Src/Feedback/tests/reviews.test.js", "/.git/config", "/.gitignore", "/.env", "/_headers", "/..%2f..%2fwindows/win.ini"]) assert.equal((await get(p)).status, 404, p);
+  for (const p of ["/docs/SECURITY-AUDIT.md", "/tests/serve.js", "/tools/pages.js", "/Src/Feedback/tests/reviews.test.js", "/.git/config", "/.gitignore", "/.env", "/_headers", "/..%2f..%2fwindows/win.ini"]) assert.equal((await get(p)).status, 404, p);
 });
 test("only GET and HEAD are answered", async () => assert.equal((await get("/", "POST")).status, 405));
 test("no inline scripts, handlers or styles (the policy would block them)", () => {
@@ -56,7 +56,7 @@ test(".env files are ignored by Git", () => {
   for (const f of [".env", ".env.local"]) assert.equal(execFileSync("git", ["check-ignore", f], { cwd: ROOT, encoding: "utf8" }).trim(), f);
 });
 test("every file the pages ask for exists", async () => {
-  for (const f of ["index.html", "404.html", "services/index.html", "our-work/index.html", "contact/index.html"]) for (const [, u] of read(f).matchAll(/(?:src|href)="([^"#:]+?)(?:\?[^"]*)?"/g)) {
+  for (const f of ["index.html", "404.html", "services/index.html", "our-work/index.html", "contact/index.html", ...require("../tools/pages.js").PAGES.map((p) => p.slug + "/index.html")]) for (const [, u] of read(f).matchAll(/(?:src|href)="([^"#:]+?)(?:\?[^"]*)?"/g)) {
     const p = new URL(u, "http://site/" + f).pathname;
     assert.equal((await get(p)).status, p === "/feedback/" ? 302 : 200, f + " → " + u);
   }
