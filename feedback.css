@@ -4,6 +4,7 @@
   overflow: hidden; border: 0; border-radius: 24px 24px 0 0; background: #fff; color: var(--ink);
   animation: fb-up 0.42s var(--ease);
 }
+.fb-open body > :not(.fb-sheet), .fb-open body > :not(.fb-sheet) *, .fb-open body > :not(.fb-sheet) *::before, .fb-open body > :not(.fb-sheet) *::after { animation-play-state: paused !important; }
 .fb-sheet::backdrop { background: rgb(6 13 38 / 0.66); animation: fb-fade 0.3s ease; }
 .fb-sheet.is-closing { transform: translateY(100%); transition: transform 0.25s ease-in; }
 .fb-sheet.is-closing::backdrop { opacity: 0; transition: opacity 0.25s ease-in; }

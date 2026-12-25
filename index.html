@@ -177,7 +177,7 @@
     <main id="main">
 
     <!-- ================= Hero =================
-         Look: hero.css · Leo, chips and festival looks: hero.js · Festival dates: festival/festivals.js -->
+         Look: hero.css · Leo: leo.js · Chips and festival looks: hero.js · Festival dates: festival/festivals.js -->
     <section class="hero" id="home" aria-labelledby="hero-title">
         <div class="hero__stage">
             <div class="hero__copy">
@@ -216,17 +216,14 @@
                     <img class="rig__machine" src="Src/FlexMachine.webp?v=2" srcset="Src/FlexMachine-1200.webp 1200w, Src/FlexMachine.webp?v=2 1774w" sizes="(max-width: 999px) 100vw, 60vw" alt="Our large-format flex printer, printing a Nagarjuna Digitals banner" width="1200" height="600" fetchpriority="high">
                     <span class="rig__print" aria-hidden="true"></span>
 
-                    <!-- Leo, the office pet, lives on top of the machine -->
-                    <div class="leo" id="leo" data-pose="hello" data-face="left" data-side="right">
+                    <!-- Leo, the office pet: walks and jumps around the machine (leo.js) -->
+                    <div class="leo" id="leo" data-side="right">
                         <button class="leo__tap" type="button" aria-label="Leo, our office pet. Tap for a printing tip">
                             <span class="leo__flip"><span class="leo__body">
-                                <img class="leo__hello" src="Src/Leo/Leo_hello.webp" alt="" width="480" height="480">
-                                <img class="leo__wave" data-src="Src/Leo/Leo_wave.webp" alt="" width="480" height="480">
-                                <img class="leo__walk" data-src="Src/Leo/Leo_walk.webp" alt="" width="480" height="480">
-                                <img class="leo__wink" data-src="Src/Leo/Leo_wink.webp" alt="" width="480" height="480">
+                                <noscript><img src="Src/Leo/Leo_hello.webp" alt="" width="480" height="480"></noscript>
                             </span></span>
                         </button>
-                        <p class="leo__say is-on" id="leoSay" role="status">Flex from ₹100</p>
+                        <p class="leo__say" id="leoSay" role="status">Flex from ₹100</p>
                     </div>
                 </div>
             </div>
@@ -867,6 +864,7 @@
     <script src="photos.js" defer></script>
     <script src="script.js" defer></script>
     <script src="festival/scenes.js" defer></script>
+    <script src="leo.js" defer></script>
     <script src="hero.js" defer></script>
     <script src="motion.js" defer></script>
     <script src="years.js" defer></script>

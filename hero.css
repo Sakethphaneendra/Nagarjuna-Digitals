@@ -129,51 +129,23 @@
    and a darker one where it touches the floor */
 .rig__machine { position: relative; width: 100%; height: 100%; filter: drop-shadow(-1.6cqw 1.2cqw 1.1cqw rgba(11, 21, 55, 0.26)); animation: rig-in 0.9s var(--ease); }
 /* the print head: a soft light gliding along the slot */
-.rig__print { position: absolute; left: 21%; top: 22.5%; width: 9%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, 0.85), rgba(160, 205, 255, 0.35) 55%, transparent); mix-blend-mode: screen; pointer-events: none; animation: print-head 3.6s 1s ease-in-out infinite alternate backwards; }
+.rig__print { position: absolute; left: 21%; top: 22.5%; width: 9%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, 0.85), rgba(160, 205, 255, 0.35) 55%, transparent); pointer-events: none; animation: print-head 3.6s 1s ease-in-out infinite alternate backwards; }
 @keyframes print-head { from { transform: none; opacity: 0.4; } 12%, 88% { opacity: 1; } to { transform: translate(50cqw, -1.6cqw); opacity: 0.4; } }
 .rig::before { content: ""; position: absolute; left: 3%; right: 1%; bottom: 1.5%; height: 9%; border-radius: 50%; background: rgba(0, 0, 0, 0.6); filter: blur(12px); }
 @keyframes rig-in { from { transform: translateX(9%); } }
 
-/* --x = where Leo stands on the machine: 0 left edge, 1 right edge */
-.leo {
-  --x: 0.3;
-  position: absolute;
-  left: 0;
-  bottom: 88.6%;
-  width: 25.5%;
-  aspect-ratio: 1;
-  margin-left: -12.75%;
-  translate: calc(var(--x) * 100cqw) calc(var(--x) * -1.5cqw);
-  transition: translate 0s linear;
-}
+/* Leo. This is where he waits without JavaScript; leo.js then lifts him into .hero__stage
+   (.is-live) and carries him between the machine, the step and the floor. */
+.leo { position: absolute; left: 30%; bottom: 88.6%; width: 25.5%; aspect-ratio: 1; margin-left: -12.75%; }
+.leo.is-live { z-index: 3; left: 0; top: 0; bottom: auto; margin: 0; aspect-ratio: auto; will-change: transform; pointer-events: none; }
 .leo.is-waiting { visibility: hidden; }
-.leo__tap { position: absolute; inset: 0; padding: 0; border: 0; border-radius: 40%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.leo__flip, .leo__body { position: absolute; inset: 0; }
-.leo[data-face="right"] .leo__flip { transform: scaleX(-1); }
-.leo__body { transform-origin: 50% 100%; animation: leo-breathe 3.2s ease-in-out infinite; }
-.leo__body img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
-.leo[data-pose="hello"] .leo__hello,
-.leo[data-pose="wave"] .leo__wave,
-.leo[data-pose="walk"] .leo__walk,
-.leo[data-pose="wink"] .leo__wink { opacity: 1; }
-.leo[data-pose="walk"] .leo__body { animation: leo-waddle 0.26s ease-in-out infinite alternate; }
-.leo[data-pose="wave"] .leo__body { animation: leo-point 0.8s ease-in-out infinite; }
-.leo.is-jumping .leo__body { animation: leo-jump 0.7s cubic-bezier(0.3, 0.7, 0.4, 1); }
-@media (hover: hover) { .leo[data-pose="hello"] .leo__tap:hover .leo__body { animation: leo-wiggle 0.5s ease-in-out infinite; } }
-@keyframes leo-breathe { 50% { transform: scale(1.018, 0.982); } }
-@keyframes leo-waddle  { from { transform: rotate(-4deg); } to { transform: rotate(4deg) translateY(-3%); } }
-@keyframes leo-point   { 50% { transform: rotate(-6deg); } }
-@keyframes leo-wiggle  { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
-@keyframes leo-jump {
-  0%   { transform: scale(1.08, 0.88); }
-  40%  { transform: translateY(-16%) scale(0.96, 1.05); }
-  78%  { transform: scale(1.06, 0.92); }
-  100% { transform: none; }
-}
-
-/* his shadow on the machine lid */
-.leo::before { content: ""; position: absolute; left: 14%; right: 10%; bottom: -2%; height: 9%; border-radius: 50%; background: rgba(4, 10, 36, 0.55); filter: blur(5px); }
-.leo__wear { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.leo.is-moving .leo__tap { pointer-events: none; }
+.leo__tap { position: absolute; inset: 0 8%; padding: 0; border: 0; border-radius: 40%; background: none; cursor: pointer; pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.leo__body { position: absolute; inset: 0 -9.52%; } /* back to his full width */
+.leo__body img { width: 100%; height: 100%; }
+/* his picture is larger than he is, so jumps and hearts have room (AREA in Src/Feedback/js/pet.js) */
+.leo .pet { position: absolute; left: -8.333%; top: 0; width: 116.667%; height: 100%; pointer-events: none; }
+.leo .pet__canvas { position: absolute; left: -30%; top: -38.333%; width: 160%; height: 145%; }
 
 /* his sign: a small flex banner with an eyelet in each top corner */
 .leo__say {
@@ -221,7 +193,6 @@
   .hero__lead { max-width: 560px; }
   .hero__visual { position: relative; right: auto; width: min(100%, 720px); margin: 0 auto; padding-top: 19vw; }
   .hero__visual::before { left: -100vw; border-radius: 0; }
-  .leo { width: 24%; margin-left: -12%; }
 }
 
 /* ---------- Phone: words, promises, buttons, then Leo and the machine; the small print moves to the floor ---------- */
@@ -244,7 +215,7 @@
   .hero__ctas .btn { flex: 1 1 auto; padding-inline: 10px; gap: 8px; font-size: 16.5px; }
   .hero__visual { order: 2; width: auto; margin: 0 calc(var(--gutter) * -0.7); padding-top: 30vw; }
   .rig { margin-bottom: -26px; }
-  .leo { width: 31%; margin-left: -15.5%; }
+  .leo:not(.is-live) { width: 31%; margin-left: -15.5%; }
   .leo__say { max-width: 165px; bottom: 36%; font-size: 16.5px; }
   .hero__lead { order: 3; max-width: none; margin: 0 calc(var(--gutter) * -1); padding: 46px var(--gutter) 6px; background: var(--floor); color: #fff; font-size: 18px; transition: background-color 0.6s ease; }
   .hero__facts { gap: 0 24px; min-height: 0; padding-bottom: 14px; }
@@ -281,7 +252,7 @@
 .fest-edge svg { flex: 0 0 172px; width: 172px; height: 50.2px; overflow: visible; }
 .fest-edge--step { left: calc(1.5% + 26px); right: -100vw; bottom: var(--step); justify-content: flex-start; }
 @media (max-width: 999px) { .fest-edge { display: none; } .fest-edge--step { display: flex; left: -100vw; justify-content: center; } }
-.fest-edge .glow, .fest-garland .glow { animation: fest-glow 1.3s ease-in-out infinite alternate; }
+.fest-edge .glow { animation: fest-glow 1.3s ease-in-out infinite alternate; }
 @keyframes edge-in { from { clip-path: inset(100% 0 0); } to { clip-path: inset(0); } }
 /* room under the buttons for it */
 .hero[data-look] .hero__copy { padding-bottom: 58px; }
@@ -305,9 +276,12 @@
 .fest-garland.is-leaving, .site-header.is-scrolled .fest-garland { clip-path: inset(0 0 100%); }
 @keyframes garland-in { from { clip-path: inset(0 0 100%); } }
 .fest-garland svg { flex: 0 0 120px; width: 120px; height: 58px; overflow: visible; }
-.fest-garland .sway { transform-box: fill-box; transform-origin: 50% 0; animation: fest-sway 2.6s ease-in-out infinite alternate; }
-@keyframes fest-sway { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+/* each piece of four sways and twinkles as one: moving every bulb by itself would slow Leo down */
+.fest-garland svg { transform-origin: 50% 0; animation: fest-piece 2.6s ease-in-out infinite alternate; }
+.fest-garland svg:nth-child(3n) { animation-delay: -1.1s; }
+.fest-garland svg:nth-child(3n + 1) { animation-delay: -1.9s; }
 @keyframes fest-glow { from { opacity: 0.5; } }
+@keyframes fest-piece { from { transform: skewX(-5deg); opacity: 0.8; } to { transform: skewX(5deg); } }
 @media (max-width: 560px) {
   .fest-garland { height: 38px; }
   .fest-garland svg { flex-basis: 84px; width: 84px; height: 41px; }

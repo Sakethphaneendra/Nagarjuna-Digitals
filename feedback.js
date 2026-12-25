@@ -9,6 +9,7 @@
   // Full addresses, so it also works when the website is previewed from inside another folder
   const SITE = new URL(".", document.currentScript.src).href;
   const BASE = SITE + "Src/Feedback/";
+  const V = "?v=3"; // raise this (and V in leo.js) when a file in Src/Feedback changes, so nobody gets half of an old version
   let loading = null;
   let closing = 0;
 
@@ -25,18 +26,25 @@
     window.ND = { root: app };
     add(document.head, "link", { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Baloo+2:wght@500..800&display=swap" }).catch(() => {});
     await Promise.all([
-      add(root, "link", { rel: "stylesheet", href: BASE + "css/styles.css" }),
-      ...["config", "reviews", "components", "pet"].map((f) => add(document.head, "script", { src: `${BASE}js/${f}.js`, async: false })),
+      add(root, "link", { rel: "stylesheet", href: BASE + "css/styles.css" + V }),
+      ...["config", "reviews", "components", "pet"].map((f) => add(document.head, "script", { src: `${BASE}js/${f}.js${V}`, async: false })),
     ]);
     root.append(app);
-    await add(document.head, "script", { src: BASE + "js/app.js" });
+    await add(document.head, "script", { src: BASE + "js/app.js" + V });
+  }
+
+  // While the sheet is up, the page behind it stands still: all the phone's power goes to the pet
+  function cover(on) {
+    document.documentElement.style.overflow = on ? "hidden" : "";
+    document.documentElement.classList.toggle("fb-open", on);
+    document.dispatchEvent(new Event("feedback:toggle"));
   }
 
   function show() {
     clearTimeout(closing);
     sheet.classList.remove("is-closing");
     if (!sheet.open) sheet.showModal();
-    document.documentElement.style.overflow = "hidden";
+    cover(true);
     if (loading) return;
     status.textContent = "Loading…";
     loading = load().then(() => { status.textContent = ""; }).catch(() => {
@@ -48,7 +56,7 @@
   function hide() {
     if (!sheet.open || sheet.classList.contains("is-closing")) return;
     sheet.classList.add("is-closing");
-    document.documentElement.style.overflow = "";
+    cover(false);
     closing = setTimeout(() => { sheet.close(); sheet.classList.remove("is-closing"); }, reduceMotion ? 0 : 260);
   }
 
@@ -72,7 +80,7 @@
   document.getElementById("feedbackClose").addEventListener("click", close);
   sheet.addEventListener("click", (e) => { if (e.target === sheet) close(); });       // the dark area above
   sheet.addEventListener("cancel", (e) => { e.preventDefault(); close(); });          // Escape
-  sheet.addEventListener("close", () => { document.documentElement.style.overflow = ""; });
+  sheet.addEventListener("close", () => cover(false));
   window.addEventListener("popstate", (e) => (e.state?.depth ? show() : hide()));
 
   if (location.hash === "#feedback") {

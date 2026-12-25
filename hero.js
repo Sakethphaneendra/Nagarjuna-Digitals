@@ -1,165 +1,17 @@
 // =========================================================
-// HERO: Leo, the two chips and the festival looks
-// (dates and names live in festival/festivals.js)
+// HERO: the two chips and the festival looks
+// (dates and names: festival/festivals.js · Leo: leo.js)
 // =========================================================
 (function () {
   const hero = document.getElementById("home");
   const header = document.querySelector(".site-header");
-  const leo = document.getElementById("leo");
-  const say = document.getElementById("leoSay");
   const rig = document.getElementById("rig");
   const chipBox = document.getElementById("heroChips");
-  if (!hero || !header || !leo || !say || !rig || !chipBox) return;
+  if (!hero || !header || !rig || !chipBox) return;
 
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const hasMouse = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  // =======================================================
-  // LEO: lives on top of the machine. He strolls after the mouse, points at the
-  // buttons, and gives a tip when tapped. On phones: tap the machine to call him.
-  // =======================================================
-  const Leo = (function () {
-    // What he says when tapped, one after another. Edit freely.
-    const TIPS = [
-      "Flex prints start at just ₹100!",
-      ...(window.ND_OFFER.active ? ["We're 15! Add code ND15 to your order for 15% off."] : []),
-      "No design yet? We'll make one for ₹99 with your flex order.",
-      "Design ready? Send it to us on WhatsApp.",
-      "We've been printing in Kakinada for 15+ years.",
-      "Shop boards, banners, visiting cards: we print them all.",
-      "In a hurry? Order before 8 PM for same-day printing!"
-    ];
-    const LEFT = 0.15, RIGHT = 0.8; // how far he can walk on the machine (0 to 1)
-    let x = 0.3, tip = 0, walking = false, next = null, busyUntil = 0, poseTimer, sayTimer;
-    let hello = "Hi, I'm Leo! Tap me.";
-    const SIGN = "Flex from ₹100"; // written on his little banner whenever he isn't talking
-
-    const place = () => {
-      leo.style.setProperty("--x", x.toFixed(3));
-      leo.dataset.side = x < 0.55 ? "right" : "left"; // speech bubble on the roomier side
-    };
-    function pose(name, ms) {
-      clearTimeout(poseTimer);
-      leo.dataset.pose = name;
-      if (ms) poseTimer = setTimeout(() => (leo.dataset.pose = "hello"), ms);
-    }
-    function talk(text, ms = 4500) {
-      clearTimeout(sayTimer);
-      say.textContent = text;
-      say.classList.add("is-on");
-      sayTimer = setTimeout(() => { say.textContent = SIGN; }, ms);
-    }
-    function jump() {
-      if (still) return;
-      leo.classList.remove("is-jumping");
-      void leo.offsetWidth; // restart the animation
-      leo.classList.add("is-jumping");
-    }
-    leo.addEventListener("animationend", (e) => { if (e.animationName === "leo-jump") leo.classList.remove("is-jumping"); });
-
-    async function walkTo(to) {
-      to = Math.min(RIGHT, Math.max(LEFT, to));
-      if (walking) { next = to; return; }
-      const px = Math.abs(to - x) * rig.offsetWidth;
-      if (px < 20) return;
-      if (still) { x = to; place(); return; }
-      walking = true;
-      clearTimeout(sayTimer);
-      say.classList.remove("is-on");
-      leo.dataset.face = to < x ? "left" : "right";
-      pose("walk");
-      const ms = Math.min(1800, (px / rig.offsetWidth) * 2600);
-      leo.style.transitionDuration = ms + "ms";
-      x = to;
-      place();
-      await wait(ms);
-      walking = false;
-      say.textContent = SIGN;
-      say.classList.add("is-on");
-      leo.dataset.face = "left";
-      pose("hello");
-      if (next !== null) { const n = next; next = null; await walkTo(n); }
-    }
-
-    // go to the end nearest the text and point at the buttons
-    async function pointAtButtons(text) {
-      busyUntil = Date.now() + 3500;
-      const phone = window.innerWidth < 1000;
-      if (!phone) { next = null; await walkTo(LEFT); if (walking) return; }
-      leo.dataset.face = "left";
-      pose("wave", 2600);
-      talk(text, 3500);
-    }
-
-    leo.querySelector(".leo__tap").addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (walking) return;
-      busyUntil = Date.now() + 3000;
-      pose("wink", 2200);
-      jump();
-      talk(TIPS[tip++ % TIPS.length]);
-    });
-    // tap or click anywhere on the machine: he walks over
-    rig.addEventListener("click", (e) => {
-      const r = rig.getBoundingClientRect();
-      walkTo((e.clientX - r.left) / r.width);
-    });
-
-    // stroll after the mouse, once it settles somewhere else
-    if (hasMouse && !still) {
-      let mouseX = 0, timer = 0;
-      hero.addEventListener("pointermove", (e) => {
-        mouseX = e.clientX;
-        if (timer) return;
-        timer = setTimeout(() => {
-          timer = 0;
-          if (walking || Date.now() < busyUntil || leo.classList.contains("is-waiting")) return;
-          const r = rig.getBoundingClientRect();
-          const want = Math.min(RIGHT, Math.max(LEFT, (mouseX - r.left) / r.width));
-          if (Math.abs(want - x) * r.width > 110) walkTo(want);
-        }, 450);
-      }, { passive: true });
-    }
-
-    const react = (sel, fn) => hero.querySelectorAll(sel).forEach((el) => {
-      el.addEventListener("mouseenter", fn);
-      el.addEventListener("focus", () => { if (el.matches(":focus-visible")) fn(); });
-    });
-    react(".btn--primary", () => pointAtButtons("Good choice! See your price in seconds."));
-    react(".btn--ghost", () => pointAtButtons("Call us or drop by. We're on Cinema Road!"));
-
-    // first visit: walk in from the right, then say hello. Waits until he can be
-    // seen (on phones he is further down) and until his pictures have loaded.
-    function enter() {
-      leo.classList.remove("is-waiting");
-      if (still) { place(); return talk(hello, 6000); }
-      x = 1.15; place(); void leo.offsetWidth;
-      walkTo(0.32).then(() => { pose("wave", 2400); talk(hello, 6000); });
-    }
-    if (!still) leo.classList.add("is-waiting");
-    function start() {
-      const pics = [...leo.querySelectorAll("img")];
-      pics.forEach((i) => { if (i.dataset.src) { i.src = i.dataset.src; i.removeAttribute("data-src"); } });
-      Promise.all(pics.map((i) => i.decode().catch(() => {}))).then(() => {
-        if (!("IntersectionObserver" in window)) return enter();
-        new IntersectionObserver((en, io) => { if (en.some((v) => v.isIntersecting)) { io.disconnect(); enter(); } }, { threshold: 0.5 }).observe(rig);
-      });
-    }
-    if (document.readyState === "complete") start();
-    else window.addEventListener("load", start, { once: true });
-
-    return {
-      // new festival (or back to normal): change his greeting, and say it if he is already here
-      setHello(text, cheerful) {
-        hello = text;
-        if (leo.classList.contains("is-waiting") || walking) return;
-        if (cheerful) { pose("wink", 2200); jump(); }
-        talk(text);
-      },
-      cheer(text) { if (!walking) { busyUntil = Date.now() + 3000; pose("wink", 2200); jump(); if (text) talk(text); } }
-    };
-  })();
+  const Leo = window.ND_LEO; // he lives in leo.js
 
   // =======================================================
   // THE TWO BADGES
@@ -251,16 +103,8 @@
     mala: Array.from({ length: 13 }, (_, i) => { const t = i / 12; return `<circle cx="${(22 + 56 * t).toFixed(1)}" cy="${(60 + 88 * t * (1 - t)).toFixed(1)}" r="4.300" fill="${i % 2 ? "#ffb81c" : "#e8590c"}"/>`; }).join(""),
     diya: '<path d="M96 70q9 11 0 18-9-7 0-18z" fill="#ff922b"/><path d="M96 78q4 6 0 9-4-3 0-9z" fill="#fff3bf"/><path d="M80 88h32q-3 11-16 11T80 88z" fill="#b3400f"/><path d="M80 88h32" stroke="#ffd23f" stroke-width="2"/>'
   };
-  function dressLeo(item) {
-    leo.querySelector(".leo__wear")?.remove();
-    if (!item) return;
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", "0 0 100 100");
-    svg.setAttribute("class", "leo__wear");
-    svg.setAttribute("aria-hidden", "true");
-    svg.innerHTML = WEAR[item];
-    leo.querySelector(".leo__body").append(svg);
-  }
+  const WEAR_ON = { hat: "head", santa: "head", rosette: "chest", kite: "paw", diya: "paw", mala: "beads" };
+  const dressLeo = (item) => Leo.wear(WEAR_ON[item], WEAR[item]);
 
   // ---------- Garland: one 120px piece, repeated ----------
   const y = (x) => { const t = x / 120; return 2 + 40 * t * (1 - t); }; // height of the string at x
@@ -382,7 +226,10 @@
       }
       ctx.restore();
     }
+    let bursting = false;
     function frame(t) {
+      // slow drifting looks the same at half the frames, and leaves the time to Leo (leo.js)
+      if (!bursting && t - last < 24) { raf = requestAnimationFrame(frame); return; }
       const dt = Math.min((t - last) / 1000, 0.05);
       last = t;
       ctx.clearRect(0, 0, W, H);
@@ -391,6 +238,7 @@
         rocket = rnd(2600, 4800);
         burstAt(rnd(W * 0.35, W * 0.95), rnd(H * 0.1, H * 0.3), 24, 190);
       }
+      bursting = bits.some((b) => b.burst);
       bits = bits.filter((b) => {
         if (b.burst) { b.life -= dt; b.vy += 190 * dt; b.vx *= 1 - 1.2 * dt; }
         b.sway += dt; b.a += b.va * dt;
@@ -402,21 +250,23 @@
       });
       raf = requestAnimationFrame(frame);
     }
-    function play() { if (!raf && onScreen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+    const covered = () => document.hidden || document.documentElement.classList.contains("fb-open"); // fb-open: the feedback sheet is over the page
+    function play() { if (!raf && onScreen && !covered()) { last = performance.now(); raf = requestAnimationFrame(frame); } }
     function pause() { cancelAnimationFrame(raf); raf = 0; }
-    const onHide = () => (document.hidden ? pause() : play());
+    const onHide = () => (covered() ? pause() : play());
     const burst = (cx, cy, n = 16) => { const r = hero.getBoundingClientRect(); burstAt(cx - r.left, cy - r.top, n, 200); };
     const onTap = (e) => burst(e.clientX, e.clientY);
 
     resizer.observe(hero);
     watcher.observe(hero);
     document.addEventListener("visibilitychange", onHide);
+    document.addEventListener("feedback:toggle", onHide);
     hero.addEventListener("pointerdown", onTap, { passive: true });
     return {
       burst,
       remove() {
         pause(); resizer.disconnect(); watcher.disconnect();
-        document.removeEventListener("visibilitychange", onHide);
+        document.removeEventListener("visibilitychange", onHide); document.removeEventListener("feedback:toggle", onHide);
         hero.removeEventListener("pointerdown", onTap);
         cv.remove();
       }

@@ -11,7 +11,7 @@
     whatsappNumber: "",
 
     // Option ids are used by js/reviews.js to choose matching sentences.
-    // `pet` is the pose the mascot takes when the option is tapped.
+    // `pet` is how the mascot reacts when the option is tapped: jump, wink, think, sorry or cool.
     questions: [
       {
         id: "service",
@@ -37,7 +37,7 @@
         id: "print",
         title: "How was our printing quality and pricing?",
         options: [
-          { id: "both", emoji: "✨", label: "Great quality, Great prices", pet: "jump" },
+          { id: "both", emoji: "✨", label: "Great quality, Great prices", pet: "cool" },
           { id: "quality", emoji: "🎨", label: "Great quality, price a bit high", pet: "wink" },
           { id: "price", emoji: "🏷️", label: "Good price, quality was satisfied", pet: "think" },
           { id: "neither", emoji: "🛠️", label: "Both could be better", pet: "sorry" },

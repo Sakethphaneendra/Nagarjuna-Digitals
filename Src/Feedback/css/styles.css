@@ -51,11 +51,25 @@ h1:focus { outline: none; }
 }
 :host #app { min-height: 100%; }
 .content, .screen { display: flex; flex: 1; flex-direction: column; }
+.content { position: relative; }
 .screen { padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
 
 .enter-forward { animation: enter 0.4s var(--ease); }
 .enter-back { animation: enter 0.4s var(--ease); --from: -2rem; }
 @keyframes enter { from { opacity: 0; transform: translateX(var(--from, 2rem)); } }
+
+/* The screen being left fades out quickly under the new one */
+.is-leaving { position: absolute; inset: 0 0 auto; pointer-events: none; animation: leave 0.2s ease-in forwards; }
+.leave-back { --to: 1.5rem; }
+@keyframes leave { to { opacity: 0; transform: translateX(var(--to, -1.5rem)); } }
+
+/* Answers, reviews and steps arrive one after another */
+[class*="enter-"] :is(.option, .review, .steps li) { animation: rise 0.5s var(--ease) backwards; }
+[class*="enter-"] :is(.option, .review, .steps li):nth-child(1) { animation-delay: 0.05s; }
+[class*="enter-"] :is(.option, .review, .steps li):nth-child(2) { animation-delay: 0.1s; }
+[class*="enter-"] :is(.option, .review, .steps li):nth-child(3) { animation-delay: 0.15s; }
+[class*="enter-"] :is(.option, .review, .steps li):nth-child(4) { animation-delay: 0.2s; }
+@keyframes rise { from { opacity: 0; transform: translateY(1.4rem) scale(0.96); } }
 
 /* ---------- Top bar ---------- */
 
@@ -90,26 +104,14 @@ h1:focus { outline: none; }
   justify-content: center;
   height: var(--pet);
   margin: 1.25rem 0 1rem;
-  transition: height 0.45s var(--ease);
 }
 [data-screen="reviews"] .stage { --pet: clamp(6.5rem, 17vh, 9rem); margin: 1rem 0 0.6rem; }
 [data-screen="done"] .stage, [data-screen="sorry"] .stage { --pet: clamp(10rem, 36vh, 20rem); }
 
-.pet { position: relative; height: 100%; aspect-ratio: 7 / 6; }
-.pet__actor, .pet__breath { position: absolute; inset: 0; transform-origin: 50% 100%; }
-.pet__breath { animation: breathe 3.2s ease-in-out infinite; }
-@keyframes breathe { 50% { transform: scale(1.012, 0.98); } }
-.pet__frame { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
-.pet__frame.is-shown { visibility: visible; }
-.pet__shadow {
-  position: absolute;
-  bottom: -3%;
-  left: 24%;
-  width: 52%;
-  height: 8%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(10 26 63 / 0.28), transparent);
-}
+/* The canvas is larger than the pet, so jumps, confetti and the clipboard have room (AREA in js/pet.js) */
+.pet { position: relative; z-index: 1; height: 100%; aspect-ratio: 7 / 6; transform-origin: 50% 100%; pointer-events: none; }
+.pet__canvas { position: absolute; left: -30%; top: -38.333%; width: 160%; height: 145%; }
+.pet__tap { position: absolute; inset: 8% 16% 0; border-radius: 45%; cursor: pointer; pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 
 /* ---------- Type ---------- */
 
@@ -176,7 +178,9 @@ h1:focus { outline: none; }
 .option:active { transform: scale(0.95); }
 .option[aria-pressed="true"] { background: var(--blue); color: var(--white); }
 .option__emoji { font: 2.4rem/1 "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; transition: transform 0.35s var(--ease); }
-.option[aria-pressed="true"] .option__emoji { transform: scale(1.18); }
+.option[aria-pressed="true"] .option__emoji { transform: scale(1.18); animation: pop 0.55s var(--ease); }
+@keyframes pop { 0% { transform: scale(1); } 25% { transform: scale(0.82); } 60% { transform: scale(1.38) rotate(-7deg); } }
+@media (hover: hover) { .option:hover .option__emoji { transform: translateY(-0.15rem) scale(1.1); } }
 
 /* ---------- Reviews ---------- */
 

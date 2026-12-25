@@ -7,7 +7,7 @@
   // Steps: one per question, then the result, then done.
   const RESULT = questions.length;
   const DONE = RESULT + 1;
-  const REACTION_TIME = 850; // lets the pet react before the next question
+  const REACTION_TIME = 1000; // lets the pet react before the next question
 
   const freshState = () => ({
     answers: {},
@@ -27,6 +27,13 @@
   // The website's feedback sheet gives its own element; Feedback.html has #app
   const app = globalThis.ND.root ?? document.getElementById("app");
   app.append(topBar.element, h("div", { class: "stage" }, pet.element), content);
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  // The pet looks at the answer being reached with the keyboard, and at what is being typed
+  content.addEventListener("focusin", (event) => {
+    if (event.target.matches("button, a, input, textarea")) pet.lookAt(event.target);
+  });
+  content.addEventListener("input", (event) => pet.lookAt(event.target));
 
   const isUnhappy = () =>
     questions.some((q) => state.answers[q.id] === unhappyAnswers[q.id]);
@@ -47,10 +54,25 @@
     const direction = target < step ? "back" : "forward";
     step = target;
     state.editingId = null;
-    render(direction);
+    glide(() => {
+      render(direction);
+      topBar.element.scrollIntoView();
+    });
     currentScreen().act();
-    topBar.element.scrollIntoView();
     content.querySelector("h1").focus({ preventScroll: true });
+  }
+
+  /** The pet's size differs per screen: change it at once, then let it glide from the old size. */
+  function glide(change) {
+    const before = pet.element.getBoundingClientRect();
+    change();
+    const after = pet.element.getBoundingClientRect();
+    if (reduceMotion.matches || !before.height || !after.height) return;
+    const drop = Math.max(-240, Math.min(240, before.bottom - after.bottom));
+    if (Math.abs(drop) < 1 && Math.abs(before.height - after.height) < 1) return;
+    pet.element.animate(
+      [{ transform: `translateY(${drop}px) scale(${before.height / after.height})` }, { transform: "none" }],
+      { duration: 520, easing: "cubic-bezier(0.3, 0.9, 0.3, 1)" });
   }
 
   window.addEventListener("popstate", (event) => {
@@ -65,7 +87,7 @@
 
   function currentScreen() {
     if (step < RESULT) {
-      return { name: "question", build: QuestionScreen, act: step === 0 ? pet.greet : pet.ask };
+      return { name: "question", build: QuestionScreen, act: () => (step === 0 ? pet.greet() : pet.ask(step)) };
     }
     if (isUnhappy()) return { name: "sorry", build: SorryScreen, act: pet.apologise };
     if (step === RESULT) return { name: "reviews", build: ReviewsScreen, act: pet.celebrate };
@@ -77,8 +99,16 @@
     const { name, build } = currentScreen();
     app.dataset.screen = name;
     topBar.update({ canGoBack: step > 0, progress: Math.min(step + 1, RESULT) / RESULT });
+    const old = content.querySelector(".screen:not(.is-leaving)");
     content.replaceChildren(
       h("section", { class: "screen" + (direction ? ` enter-${direction}` : "") }, build()));
+    if (!direction || !old || reduceMotion.matches) return;
+    // The old screen slides away behind the new one; it can no longer be used or read out
+    old.className = `screen is-leaving leave-${direction}`;
+    old.inert = true;
+    old.querySelectorAll("[id], [name]").forEach((el) => { el.removeAttribute("id"); el.removeAttribute("name"); });
+    old.addEventListener("animationend", (event) => { if (event.target === old) old.remove(); });
+    content.append(old);
   }
 
   /** Re-render in place, keeping keyboard focus. */

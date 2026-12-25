@@ -3,7 +3,7 @@ const { test } = require("node:test");
 const assert = require("node:assert");
 const fs = require("node:fs"), path = require("node:path");
 const { PAGES, SERVICES, PRICE, render, footer, ROOT } = require("../tools/pages.js");
-const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
+const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8").replace(/\r\n/g, "\n");   // Git on Windows may change line endings
 const ALL = ["services", "our-work", "contact", ...PAGES.map((p) => p.slug)];
 const shown = (s) => s.replace(/&amp;/g, "&");
 
