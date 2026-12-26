@@ -18,8 +18,8 @@ test("security headers are on pages, files and error pages", async () => {
   for (const p of ["/", "/script.js", "/no-such-page"]) {
     const { headers: h } = await get(p);
     const csp = h["content-security-policy"];
-    assert.match(csp, /default-src 'none'/); assert.match(csp, /script-src 'self' https:\/\/www\.googletagmanager\.com\/gtm\.js;/); assert.match(csp, /connect-src 'self' https:\/\/www\.google-analytics\.com;/); assert.match(csp, /frame-ancestors 'none'/);
-    assert.doesNotMatch(csp, /unsafe-|\*/);
+    assert.match(csp, /default-src 'none'/); assert.match(csp, /script-src 'self' https:\/\/www\.googletagmanager\.com\/gtm\.js https:\/\/www\.clarity\.ms\/tag\/ https:\/\/scripts\.clarity\.ms;/); assert.match(csp, /connect-src 'self' https:\/\/www\.google-analytics\.com https:\/\/\*\.clarity\.ms;/); assert.match(csp, /frame-ancestors 'none'/);
+    assert.doesNotMatch(csp.replace("https://*.clarity.ms", ""), /unsafe-|\*/); // Clarity's receiving address changes, so all of its own are allowed
     assert.match(h["strict-transport-security"], /max-age=31536000/);
     assert.equal(h["x-content-type-options"], "nosniff");
     assert.equal(h["x-frame-options"], "DENY");
@@ -50,10 +50,15 @@ test("the Google tag is on every page once, first in the head, and hides WhatsAp
   assert.ok(pages.length >= 13);
   for (const f of pages) {
     const s = read(f);
-    assert.match(s, /<head>\s*<script async src="\/google-tag\.js"><\/script>/, f); assert.equal(s.split("google-tag.js").length, 2, f);
+    assert.match(s, /<head>\s*<script async src="\/google-tag\.js"><\/script>\s*<script async src="\/clarity\.js"><\/script>/, f); assert.equal(s.split("clarity.js").length, 2, f); assert.equal(s.split("google-tag.js").length, 2, f);
   }
   const tag = read("google-tag.js");
   assert.match(tag, /ndflex\\\.in\$\/\.test\(location\.hostname\)\) return/); assert.ok(tag.indexOf('type, hide, true') < tag.indexOf("gtm.js?id=GTM-M2JBFX36"));
+});
+test("what customers type is hidden from Clarity recordings", () => {
+  const s = read("index.html");
+  for (const id of ["orderForm", "svcContactForm", "svcCta", "feedbackHost"]) assert.match(s, new RegExp(`id="${id}" data-clarity-mask="true"`), id);
+  assert.match(read("clarity.js"), /ndflex\\\.in\$\/\.test\(location\.hostname\)\) return/);
 });
 test("links that open a new tab are isolated", () => {
   for (const [tag] of read("index.html").matchAll(/<a\b[^>]*target="_blank"[^>]*>/g)) assert.match(tag, /rel="[^"]*noopener/);

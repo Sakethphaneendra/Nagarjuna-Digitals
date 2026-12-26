@@ -3,6 +3,7 @@
 
 <head>
     <script async src="/google-tag.js"></script>
+    <script async src="/clarity.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -441,7 +442,7 @@
                     </div>
 
                     <!-- shared by enquiry + help -->
-                    <div class="svc-contact-form" id="svcContactForm" hidden>
+                    <div class="svc-contact-form" id="svcContactForm" data-clarity-mask="true" hidden>
                         <h4 class="svc-label">Your details <span>(optional)</span></h4>
                         <input class="svc-input" id="svcName" type="text" autocomplete="name" placeholder="Your name" />
                         <textarea class="svc-input" id="svcNotes" rows="3" placeholder="Anything else? e.g. size, location, quantity"></textarea>
@@ -459,7 +460,7 @@
                         <strong><span id="svcTotal">₹150</span> <s id="svcWas"></s></strong>
                         <span id="svcTotalNote"></span>
                     </div>
-                    <a class="svc-cta" id="svcCta" href="#" target="_blank" rel="noopener">
+                    <a class="svc-cta" id="svcCta" data-clarity-mask="true" href="#" target="_blank" rel="noopener">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                             <path fill="currentColor"
                                 d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .3-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z" />
@@ -654,7 +655,7 @@
     <!-- ================= Contact ================= -->
     <section class="contact later" id="contact" aria-labelledby="contact-title">
         <div class="wrap contact__grid">
-            <form class="order" id="orderForm">
+            <form class="order" id="orderForm" data-clarity-mask="true">
                 <h2 id="contact-title">Tell us what you need printed</h2>
                 <fieldset>
                     <legend>I need</legend>
@@ -853,7 +854,7 @@
 
     <!-- Feedback sheet (feedback.js fills it from Src/Feedback; ndflex.in/feedback opens it) -->
     <dialog class="fb-sheet" id="feedbackSheet" aria-label="Share your feedback">
-        <div class="fb-sheet__host" id="feedbackHost"></div>
+        <div class="fb-sheet__host" id="feedbackHost" data-clarity-mask="true"></div>
         <p class="fb-sheet__status" id="feedbackStatus" role="status"></p>
         <button class="fb-sheet__close" type="button" id="feedbackClose" aria-label="Close feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </dialog>

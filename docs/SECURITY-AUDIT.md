@@ -35,7 +35,7 @@ No secrets were found in the current files or in the Git history. No cross-site 
 | Dependencies | None installed, so there is nothing to update or scan. |
 | API security, rate limiting (429, `Retry-After`), CORS | Not applicable: there is no API. Netlify serves the files. |
 | Login, sessions, CSRF | Not applicable: none exist. |
-| Cookies | Only the Google Analytics ones (`_ga`), since December 2026: `google-tag.js`. The policy allows just `gtm.js` and `www.google-analytics.com`; WhatsApp message text is hidden from it. |
+| Cookies | Only Google Analytics (`_ga`, `google-tag.js`) and Microsoft Clarity (`_clck`, `_clsk`, `clarity.js`), since December 2026. The policy allows only their own addresses. WhatsApp message text is hidden from both; `data-clarity-mask` hides the forms and the feedback sheet from Clarity recordings. Clarity's extra image request (`c.clarity.ms/c.gif`, shared with Bing) is blocked on purpose. |
 | Database, SQL injection, SSRF, file uploads | Not applicable: none exist. |
 
 The order form's checks only help the visitor fill it in. They are not a security control, and
