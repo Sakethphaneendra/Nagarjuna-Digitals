@@ -18,7 +18,7 @@ test("security headers are on pages, files and error pages", async () => {
   for (const p of ["/", "/script.js", "/no-such-page"]) {
     const { headers: h } = await get(p);
     const csp = h["content-security-policy"];
-    assert.match(csp, /default-src 'none'/); assert.match(csp, /script-src 'self'(;|$)/); assert.match(csp, /frame-ancestors 'none'/);
+    assert.match(csp, /default-src 'none'/); assert.match(csp, /script-src 'self' https:\/\/www\.googletagmanager\.com\/gtm\.js;/); assert.match(csp, /connect-src 'self' https:\/\/www\.google-analytics\.com;/); assert.match(csp, /frame-ancestors 'none'/);
     assert.doesNotMatch(csp, /unsafe-|\*/);
     assert.match(h["strict-transport-security"], /max-age=31536000/);
     assert.equal(h["x-content-type-options"], "nosniff");
@@ -44,6 +44,16 @@ test("no inline scripts, handlers or styles (the policy would block them)", () =
     for (const [, attrs] of s.matchAll(/<script\b([^>]*)>/g)) assert.match(attrs, /src="|application\/ld\+json/, f);
   }
   for (const f of own.filter((x) => x.endsWith(".js"))) assert.doesNotMatch(read(f), /\beval\(|new Function|document\.write|insertAdjacentHTML/, f);
+});
+test("the Google tag is on every page once, first in the head, and hides WhatsApp messages from Google", () => {
+  const pages = own.filter((f) => f.endsWith(".html") && !/^(google\w+|feedback\/index|Src\/Feedback\/Feedback)\.html$/.test(f)); // the last two only redirect
+  assert.ok(pages.length >= 13);
+  for (const f of pages) {
+    const s = read(f);
+    assert.match(s, /<head>\s*<script async src="\/google-tag\.js"><\/script>/, f); assert.equal(s.split("google-tag.js").length, 2, f);
+  }
+  const tag = read("google-tag.js");
+  assert.match(tag, /ndflex\\\.in\$\/\.test\(location\.hostname\)\) return/); assert.ok(tag.indexOf('type, hide, true') < tag.indexOf("gtm.js?id=GTM-M2JBFX36"));
 });
 test("links that open a new tab are isolated", () => {
   for (const [tag] of read("index.html").matchAll(/<a\b[^>]*target="_blank"[^>]*>/g)) assert.match(tag, /rel="[^"]*noopener/);

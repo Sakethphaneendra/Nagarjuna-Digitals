@@ -4,7 +4,7 @@ Date: 23 December 2026. Scope: every file in this repository, its Git history, a
 response headers of the live site. No attack traffic was sent to the live site.
 
 **Summary.** This is a static website: HTML, CSS, JavaScript and images, hosted by Netlify. It has
-no server code, database, login, cookies, file uploads or installed packages, so most common
+no server code, database, login, cookies of its own, file uploads or installed packages, so most common
 website attacks have nothing to act on. The gaps were missing browser protections, and those
 are now fixed in the code. They take effect once this version is published.
 Passing these checks does not mean the site is completely secure.
@@ -34,7 +34,8 @@ No secrets were found in the current files or in the Git history. No cross-site 
 | Error pages | The 404 page shows no technical detail. |
 | Dependencies | None installed, so there is nothing to update or scan. |
 | API security, rate limiting (429, `Retry-After`), CORS | Not applicable: there is no API. Netlify serves the files. |
-| Login, sessions, CSRF, cookies | Not applicable: none exist. |
+| Login, sessions, CSRF | Not applicable: none exist. |
+| Cookies | Only the Google Analytics ones (`_ga`), since December 2026: `google-tag.js`. The policy allows just `gtm.js` and `www.google-analytics.com`; WhatsApp message text is hidden from it. |
 | Database, SQL injection, SSRF, file uploads | Not applicable: none exist. |
 
 The order form's checks only help the visitor fill it in. They are not a security control, and
