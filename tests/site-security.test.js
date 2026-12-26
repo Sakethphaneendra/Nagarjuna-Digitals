@@ -71,7 +71,7 @@ test(".env files are ignored by Git", () => {
   for (const f of [".env", ".env.local"]) assert.equal(execFileSync("git", ["check-ignore", f], { cwd: ROOT, encoding: "utf8" }).trim(), f);
 });
 test("every file the pages ask for exists", async () => {
-  for (const f of ["index.html", "404.html", "services/index.html", "our-work/index.html", "contact/index.html", ...require("../tools/pages.js").PAGES.map((p) => p.slug + "/index.html")]) for (const [, u] of read(f).matchAll(/(?:src|href)="([^"#:]+?)(?:\?[^"]*)?"/g)) {
+  for (const f of ["index.html", "404.html", "services/index.html", "our-work/index.html", "contact/index.html", "privacy/index.html", ...require("../tools/pages.js").PAGES.map((p) => p.slug + "/index.html")]) for (const [, u] of read(f).matchAll(/(?:src|href)="([^"#:]+?)(?:\?[^"]*)?"/g)) {
     const p = new URL(u, "http://site/" + f).pathname;
     assert.equal((await get(p)).status, p === "/feedback/" ? 302 : 200, f + " → " + u);
   }

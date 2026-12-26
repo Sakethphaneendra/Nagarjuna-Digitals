@@ -42,14 +42,14 @@ test("Google gets PNG or ICO icons, the shop's name and its logo", () => {
 });
 test("each page has its own title and address, a homepage link and a sitemap line", () => {
   const titles = new Set();
-  for (const p of ["services", "our-work", "contact"]) {
+  for (const p of ["services", "our-work", "contact", "privacy"]) {
     const s = read(p + "/index.html");
     titles.add(s.match(/<title>(.*?)<\/title>/)[1]);
     assert.equal(s.match(/<h1/g).length, 1); assert.ok(s.includes(`rel="canonical" href="https://ndflex.in/${p}/"`));
     assert.ok(html.includes(`href="${p}/"`), p); assert.ok(read("sitemap.xml").includes(`<loc>https://ndflex.in/${p}/</loc>`), p);
     JSON.parse(s.match(/ld\+json">([\s\S]*?)<\/script>/)[1]);
   }
-  assert.equal(titles.size, 3);
+  assert.equal(titles.size, 4);
 });
 test("the price page matches the prices in script.js", () => {
   const js = read("script.js") + read("flex-prices.js"), page = read("services/index.html");

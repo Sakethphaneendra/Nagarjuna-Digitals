@@ -306,6 +306,7 @@ ${SERVICES.map((s) => `                    <a href="${up}${s.slug}/">${s.foot}</
                 <div>
                     <a href="tel:+919063933933">Office (primary): 90639 33933</a>
                     <a href="tel:+919000606262">Mahesh (Owner): 90006 06262</a>
+                    <a href="${up}privacy/">Privacy</a>
                 </div>
             </div>
         </div>
