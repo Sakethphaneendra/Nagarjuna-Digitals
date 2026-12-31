@@ -20,7 +20,7 @@ test("titles, descriptions and headings are unique and a good length", () => {
     const s = read(path.join(slug, "index.html"));
     const title = shown(s.match(/<title>(.*?)<\/title>/)[1]), desc = shown(s.match(/name="description" content="([^"]*)"/)[1]);
     assert.ok(title.length <= 62, slug + " title " + title.length); assert.ok(desc.length >= 90 && desc.length <= 170, slug + " description " + desc.length);
-    assert.match(title, /ND Flex/, slug); assert.match(s, /ND Flex by Nagarjuna Digitals/, slug);
+    assert.match(title, slug ? /ND Flex/ : /Nagarjuna Digitals/, slug); assert.match(s, /ND Flex by Nagarjuna Digitals/, slug);
     assert.equal(s.match(/<h1/g).length, 1, slug);
     seen.title.add(title); seen.desc.add(desc); seen.h1.add(s.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1]);
     assert.ok(s.includes(`rel="canonical" href="https://ndflex.in/${slug && slug + "/"}"`), slug);
@@ -50,6 +50,15 @@ test("Google data is valid, matches the page and makes no review or hours claims
     assert.doesNotMatch(JSON.stringify(g), /aggregateRating|openingHours|FAQPage|telephone/);
     for (const o of g[1].offers || []) assert.ok(s.includes(`<b>₹${o.price.toLocaleString("en-IN")}</b>`), p.slug + " " + o.price);
   }
+});
+test("every service page can be called and found from the top and the bottom", () => {
+  for (const p of PAGES) {
+    const main = read(p.slug + "/index.html").split("<main")[1].split("</main>")[0];
+    assert.equal(main.split('href="tel:+919063933933"').length, 3, p.slug); assert.equal(main.split("google.com/maps/dir/").length, 3, p.slug);
+  }
+});
+test("the sticker table is right: 5 × 5 cm, 15 on A4 and 40 on A3", () => {
+  assert.match(read("sticker-printing/index.html"), /5 × 5 cm<\/th><td>15<\/td><td>40<\/td><td>About ₹2\.67</);
 });
 test("order buttons on the service pages open a service that exists", () => {
   const js = read("script.js");

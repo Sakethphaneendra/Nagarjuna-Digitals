@@ -54,6 +54,7 @@ test("the Google tag is on every page once, first in the head, and hides WhatsAp
   }
   const tag = read("google-tag.js");
   assert.match(tag, /ndflex\\\.in\$\/\.test\(location\.hostname\)\) return/); assert.ok(tag.indexOf('type, hide, true') < tag.indexOf("gtm.js?id=GTM-M2JBFX36"));
+  for (const [, sent] of tag.matchAll(/\bcount\("\w+", (\{[^}]*\})\)/g)) assert.doesNotMatch(sent, /: href|\.href|text|message/);   // only fixed names are counted
 });
 test("what customers type is hidden from Clarity recordings", () => {
   const s = read("index.html");

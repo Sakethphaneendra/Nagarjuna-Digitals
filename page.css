@@ -57,6 +57,8 @@
 .service__top > img { width: 100%; height: auto; max-height: 620px; object-fit: cover; object-position: 50% 30%; border-radius: 6px; }
 .service__te { margin: 14px 0 0; font-size: clamp(22px, 2.2vw, 30px); font-weight: 600; color: var(--blue); }
 .service .page__intro { margin-bottom: 28px; }
+.service__call { display: flex; flex-wrap: wrap; gap: 0 24px; margin: 14px 0 0; }
+.service__call a { padding: 10px 0; font-weight: 600; text-underline-offset: 5px; }
 .service__by { margin: 18px 0 0; font-size: 16px; color: var(--muted); }
 .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border-block: 2px solid var(--ink); }
 .facts div { padding: 14px 12px 12px 0; }
@@ -90,6 +92,7 @@ ul.points { list-style: disc; }
 .related a span span { color: var(--muted); }
 @media (hover: hover) { .related a:hover { border-color: var(--ink); } .related a:hover b { color: var(--blue); } }
 .tablewrap { overflow-x: auto; }
+.tablewrap + p { margin-top: 18px; }
 .compare { width: 100%; border-collapse: collapse; border-top: 2px solid var(--ink); }
 .compare th, .compare td { padding: 12px 14px 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .compare thead th { font-size: 16px; font-weight: 500; color: var(--muted); }

@@ -1,7 +1,7 @@
 // =========================================================
 // SERVICE PAGES. The website itself needs no build step: this only writes the plain HTML files
 //   flex-banner-printing/ visiting-cards/ sunboard-printing/ rollup-standees/ vinyl-stickers/
-//   poster-printing/ shop-boards/ choose-flex-printing-shop/   (each one an index.html)
+//   sticker-printing/ poster-printing/ shop-boards/ choose-flex-printing-shop/   (each one an index.html)
 // Changed a price or a sentence?   Run:  node tools/pages.js      Then:  node --test tests/*.test.js
 // Flex prices come from flex-prices.js. The others are in PRICE below and must match script.js (tests check it).
 // =========================================================
@@ -22,13 +22,18 @@ const list = (rows) => `<ul class="pricelist">${rows.map(([a, b]) => `<li><span>
 const flexSizes = () => `<div class="sizes">${Object.entries(FLEX.table).map(([w, row]) =>
   `<div><h3>${w} ft wide</h3>${list(Object.entries(row).map(([h, p]) => [`${w} × ${h} ft`, rs(p)]))}</div>`).join("\n                ")}</div>`;
 
+// how many w × h cm stickers fit on a sheet with a 1 cm edge, whichever way round holds more
+const STICKER_SIZES = [["3 cm round", 3, 3], ["5 × 5 cm", 5, 5], ["7 × 5 cm", 7, 5], ["10 × 5 cm", 10, 5]];
+const fit = (w, h, W, H) => Math.max(...[[w, h], [h, w]].map(([a, b]) => Math.floor((W - 2) / a) * Math.floor((H - 2) / b)));
+
 // name, short price and small photo: used for the "other services" links and the footer
 const SERVICES = [
   { slug: "flex-banner-printing", name: "Flex banners", foot: "Flex Banner Printing", from: `From ${flex(2, 3)}`, thumb: "banner", order: "banner" },
   { slug: "visiting-cards", name: "Visiting cards", foot: "Visiting Card Printing", from: `${rs(PRICE.cards)} for 500`, thumb: "cards", order: "cards" },
   { slug: "sunboard-printing", name: "Sun boards", foot: "Sun Board Printing", from: `${rs(PRICE.sunboard)} per sq.ft`, thumb: "sunboard", order: "sunboard" },
   { slug: "rollup-standees", name: "Roll-up standees", foot: "Roll-up Standees", from: rs(PRICE.standee), thumb: "standee", order: "standee" },
-  { slug: "vinyl-stickers", name: "Vinyl and stickers", foot: "Vinyl Printing &amp; Stickers", from: `${rs(PRICE.vinyl)} per sq.ft`, thumb: "vinyl", order: "vinyl" },
+  { slug: "vinyl-stickers", name: "Vinyl printing", foot: "Vinyl Printing", from: `${rs(PRICE.vinyl)} per sq.ft`, thumb: "vinyl", order: "vinyl" },
+  { slug: "sticker-printing", name: "Stickers", foot: "Sticker Printing", from: `From ${rs(PRICE.a4)} a sheet`, thumb: "vinyl", order: "poster" },
   { slug: "poster-printing", name: "Posters", foot: "Poster Printing", from: `From ${rs(PRICE.a4)}`, thumb: "poster", order: "poster" },
   { slug: "shop-boards", name: "Shop and LED boards", foot: "Shop &amp; LED Boards", from: "Free help", thumb: "shopboard", order: "shopboard" }
 ];
@@ -39,7 +44,7 @@ const PAGES = [
   {
     slug: "flex-banner-printing",
     title: `Flex Banner Printing in Kakinada from ${flex(2, 3)} | ND Flex`,
-    description: `Flex banner printing in Kakinada from ${flex(2, 3)}. See prices for every size, birthday, wedding and shop banners, eyelets included. Order on WhatsApp.`,
+    description: `Flex and banner printing in Kakinada from ${flex(2, 3)}. See the price of every size, for birthdays, weddings and shops. Order before 8 PM for same-day printing.`,
     h1: "Flex banner printing in Kakinada", te: "ఫ్లెక్స్ బ్యానర్లు", crumb: "Flex banners", type: "Flex banner printing",
     intro: "Outdoor flex banners for birthdays, weddings, shop openings and offers. They are weather-resistant and come with eyelets, ready to hang.",
     facts: [["Starts at", flex(2, 3)], ["Design", rs(PRICE.design)], ["Same-day orders", "Before 8 PM"]],
@@ -164,17 +169,17 @@ const PAGES = [
   },
   {
     slug: "vinyl-stickers",
-    title: `Vinyl Printing &amp; Stickers in Kakinada, ${rs(PRICE.vinyl)}/sq.ft | ND Flex`,
-    description: `Vinyl sticker printing in Kakinada at ${rs(PRICE.vinyl)} per sq.ft for glass, walls, vehicles and products, cut to any shape. Order on WhatsApp.`,
-    h1: "Vinyl printing and stickers in Kakinada", te: "వినైల్ ప్రింటింగ్", crumb: "Vinyl and stickers", type: "Vinyl and sticker printing",
+    title: `Vinyl Printing in Kakinada, ${rs(PRICE.vinyl)} per sq.ft | ND Flex`,
+    description: `Vinyl printing in Kakinada at ${rs(PRICE.vinyl)} per sq.ft for shop glass, walls, cars and machines, cut to any shape. See size prices and order on WhatsApp.`,
+    h1: "Vinyl printing in Kakinada", te: "వినైల్ ప్రింటింగ్", crumb: "Vinyl printing", type: "Vinyl printing",
     intro: "Printed vinyl for shop glass, walls, vehicles, machines and product labels, cut to any shape.",
     facts: [["Price", `${rs(PRICE.vinyl)} per sq.ft`], ["2 × 3 ft", rs(6 * PRICE.vinyl)], ["Cutting", "Any shape"]],
-    photo: ["vinyl-uses", 800, 1200, "Vinyl stickers on a bottle, glass door, laptop, helmet and machine"],
+    photo: ["vinyl-wall", 600, 580, "Bright printed vinyl graphics along an office corridor"],
     offers: [{ name: "Vinyl sticker, 2 × 3 ft", price: 6 * PRICE.vinyl }, { name: "Vinyl sticker, 4 × 3 ft", price: 12 * PRICE.vinyl }, { name: "Vinyl sticker, 6 × 4 ft", price: 24 * PRICE.vinyl }],
     sections: [
       ["Vinyl sticker prices", `${list([["2 × 3 ft (6 sq.ft)", rs(6 * PRICE.vinyl)], ["4 × 3 ft (12 sq.ft)", rs(12 * PRICE.vinyl)], ["6 × 4 ft (24 sq.ft)", rs(24 * PRICE.vinyl)]])}
             <p>Vinyl comes in rolls 2, 3, 4, 6, 8 and 10 ft wide. Your print is charged at the roll width it needs. The <a href="../#order-vinyl">price calculator</a> does this for you.</p>
-            <p>For small sheets, see A4 and A3 stickers on the <a href="../poster-printing/">posters page</a>. They start at ${rs(PRICE.a4)}.</p>`],
+            <p>For small labels, see A4 and A3 <a href="../sticker-printing/">sticker sheets</a>. They start at ${rs(PRICE.a4)}.</p>`],
       ["Where vinyl works well", `<ul class="points">
                 <li><b>Shop glass and doors.</b> Your name, timings and offers at eye level.</li>
                 <li><b>Walls.</b> Large graphics for offices, schools, gyms and cafés.</li>
@@ -184,13 +189,52 @@ const PAGES = [
       ["Getting the surface ready", `<p>Vinyl holds best on a clean, dry and smooth surface. Wipe off dust and oil first. Fresh paint should be fully dry. Rough or damp walls do not hold vinyl well, so send us a photo of the wall before you order.</p>
             <p>Measure the full height and width of the glass or wall, and note any handles, switches or joints. A photo with the sizes written on it is enough.</p>`]
     ],
-    photos: [["vinyl-car", 800, 1210, "Telugu wedding sticker being placed on the back glass of a white car", "Wedding car sticker in Telugu"], ["vinyl-wall", 600, 580, "Bright printed vinyl graphics along an office corridor", "Vinyl graphics along a wall"], ["vinyl-peel", 800, 597, "Hands peeling the backing from a printed vinyl sheet", "Peeling the backing from a print"]],
+    photos: [["vinyl-car", 800, 1210, "Telugu wedding sticker being placed on the back glass of a white car", "Wedding car sticker in Telugu"], ["vinyl-peel", 800, 597, "Hands peeling the backing from a printed vinyl sheet", "Peeling the backing from a print"]],
     faq: [
       ["Can you cut stickers to a shape?", "Yes. Vinyl stickers can be cut to any shape."],
-      ["What is the smallest vinyl order?", `Our listed vinyl sizes start at 2 × 3 ft for ${rs(6 * PRICE.vinyl)}. If you need a few small stickers, an A4 sticker sheet at ${rs(PRICE.a4)} may suit you better.`],
+      ["What is the smallest vinyl order?", `Our listed vinyl sizes start at 2 × 3 ft for ${rs(6 * PRICE.vinyl)}. If you need a few small stickers, an A4 <a href="../sticker-printing/">sticker sheet</a> at ${rs(PRICE.a4)} may suit you better.`],
       ["Which is better for my shop front, vinyl or flex?", "Vinyl sticks flat on glass and smooth walls. Flex hangs or goes on a frame. Send us a photo of your shop and we will help you choose."]
     ],
-    related: ["poster-printing", "shop-boards", "flex-banner-printing"], relatedText: `Doing up a shop front? Pair glass stickers with a <a href="../shop-boards/">lit shop board</a>.`
+    related: ["sticker-printing", "shop-boards", "flex-banner-printing"], relatedText: `Doing up a shop front? Pair glass stickers with a <a href="../shop-boards/">lit shop board</a>.`
+  },
+  {
+    slug: "sticker-printing", share: "vinyl-stickers",
+    title: `Sticker Printing in Kakinada, ${rs(PRICE.a4)} an A4 Sheet | ND Flex`,
+    description: `Sticker printing in Kakinada: A4 sheet ${rs(PRICE.a4)}, A3 sheet ${rs(PRICE.a3)}, large vinyl ${rs(PRICE.vinyl)} per sq.ft. See how many labels fit on a sheet, then order on WhatsApp.`,
+    h1: "Sticker printing in Kakinada", te: "స్టిక్కర్ ప్రింటింగ్", crumb: "Stickers", type: "Sticker and label printing",
+    intro: "Product labels, QR code stickers, name stickers and vehicle stickers. Order a single sheet, or large vinyl by the square foot.",
+    facts: [["A4 sheet", rs(PRICE.a4)], ["A3 sheet", rs(PRICE.a3)], ["Smallest order", "1 sheet"]],
+    photo: ["vinyl-uses", 800, 1200, "Sticker ideas: bottle label, café door, laptop, helmet, warning sign, payment QR code and jar label"],
+    offers: [{ name: "A4 sticker sheet", price: PRICE.a4 }, { name: "A3 sticker sheet", price: PRICE.a3 }, { name: "Vinyl sticker, 2 × 3 ft", price: 6 * PRICE.vinyl }],
+    sections: [
+      ["Sticker prices", `${list([["A4 sheet (21 × 29.7 cm)", rs(PRICE.a4)], ["A3 sheet (29.7 × 42 cm)", rs(PRICE.a3)], ["Vinyl sticker, 2 × 3 ft", rs(6 * PRICE.vinyl)], ["Larger vinyl", `${rs(PRICE.vinyl)} per sq.ft`]])}
+            <p>Our designers make a sticker design for ${rs(PRICE.design)}. If your file is ready, send it on WhatsApp.</p>`],
+      ["How many stickers fit on one sheet?", `<p>One sheet can hold many small stickers, so the price of each one is low. This table leaves a 1 cm edge around the sheet.</p>
+            <div class="tablewrap"><table class="compare">
+                <thead><tr><th scope="col">Sticker size</th><th scope="col">On A4</th><th scope="col">On A3</th><th scope="col">Each, on A4</th></tr></thead>
+                <tbody>
+${STICKER_SIZES.map(([name, w, h]) => `                <tr><th scope="row">${name}</th><td>${fit(w, h, 21, 29.7)}</td><td>${fit(w, h, 29.7, 42)}</td><td>About ₹${(PRICE.a4 / fit(w, h, 21, 29.7)).toFixed(2)}</td></tr>`).join("\n")}
+                </tbody></table></div>
+            <p>These are the most that fit side by side. Gaps for cutting lower the number a little. Tell us if you want the sheet whole or the stickers cut, and we will confirm the price.</p>`],
+      ["Sheet or vinyl?", `<ul class="points">
+                <li><b>A4 or A3 sheet:</b> small labels, return gift tags, school names and QR codes, when you need a few or a few hundred.</li>
+                <li><b><a href="../vinyl-stickers/">Vinyl</a>:</b> shop glass, walls, cars, autos and machines. It is charged by size and can be cut to any shape.</li>
+            </ul>
+            <p>Will the sticker touch water, oil or strong sun? Tell us when you order, so we can suggest the right material.</p>`],
+      ["Making a sticker that is easy to read", `<ul class="points">
+                <li><b>Measure the bottle or box first.</b> Cut a piece of paper to that size and hold it in place. The label should stay on the straight part, clear of the neck and the lid.</li>
+                <li><b>Give a QR code room.</b> Make it at least 2 × 2 cm with a white border, and scan the design on a phone before printing.</li>
+                <li><b>Extend the background colour</b> 2 to 3 mm past the cutting line, so no white edge shows.</li>
+                <li><b>Send the original file.</b> PDF is best. A logo copied from a WhatsApp photo often prints soft.</li>
+            </ul>`]
+    ],
+    photos: [["vinyl-car", 800, 1210, "Telugu wedding sticker being placed on the back glass of a white car", "Wedding car sticker in Telugu"], ["vinyl-peel", 800, 597, "Hands peeling the backing from a printed vinyl sheet", "Peeling the backing from a print"]],
+    faq: [
+      ["Can I order only one sheet of stickers?", `Yes. One A4 sheet is ${rs(PRICE.a4)} and one A3 sheet is ${rs(PRICE.a3)}.`],
+      ["Can you print different stickers on the same sheet?", "Send us one page with all the designs placed on it. It is printed as a single sheet, so the sheet price stays the same."],
+      ["Do you print stickers for cars and shop glass?", `Yes, on vinyl at ${rs(PRICE.vinyl)} per sq.ft. See <a href="../vinyl-stickers/">vinyl printing</a>.`]
+    ],
+    related: ["vinyl-stickers", "poster-printing", "visiting-cards"], relatedText: `Starting a food or home business? Labels go well with <a href="../visiting-cards/">visiting cards</a>.`
   },
   {
     slug: "poster-printing",
@@ -206,7 +250,7 @@ const PAGES = [
             <p>Each poster is charged the same, whichever material you choose.</p>`],
       ["Paper, sticker or board?", `<ul class="points">
                 <li><b>Normal poster paper</b> is good for walls and notice boards, put up with tape or pins.</li>
-                <li><b>Sticker</b> goes straight on a cupboard, laptop, glass or smooth wall.</li>
+                <li><b><a href="../sticker-printing/">Sticker</a></b> goes straight on a cupboard, laptop, glass or smooth wall.</li>
                 <li><b>300 GSM board</b> is thick and stiff. It suits frames, certificates and table displays.</li>
             </ul>`],
       ["Files that print well", `<p>Send a PDF or the original image. For a sharp A4 print, a picture should be about 2,480 × 3,508 pixels. For A3, about 3,508 × 4,961 pixels. A screenshot is much smaller and will look soft.</p>
@@ -223,9 +267,9 @@ const PAGES = [
   },
   {
     slug: "shop-boards",
-    title: "Shop Boards, LED Sign Boards &amp; Hoardings in Kakinada | ND Flex",
-    description: "Shop name boards in Kakinada with front light, back light or no light, plus hoardings. Designed, printed and fixed by our team. Free help on WhatsApp.",
-    h1: "Shop boards and LED sign boards in Kakinada", te: "షాప్ బోర్డులు, LED బోర్డులు", crumb: "Shop boards", type: "Shop name board and LED sign board making",
+    title: "Shop Board Printing &amp; LED Boards in Kakinada | ND Flex",
+    description: "Shop board printing in Kakinada with front light, back light or no light, plus hoardings. Designed, printed and fixed by our team. Free help on WhatsApp.",
+    h1: "Shop board printing and LED sign boards in Kakinada", te: "షాప్ బోర్డులు, LED బోర్డులు", crumb: "Shop boards", type: "Shop name board and LED sign board making",
     intro: "Name boards for shops, clinics, offices and cafés. Our team designs, prints and fixes them.",
     facts: [["Lights", "Front or back"], ["Fixing", "By our team"], ["Price", "Free quote"]],
     photo: ["board-backlit", 800, 1027, "Orange backlit sign board glowing at night above a bank entrance"],
@@ -294,7 +338,10 @@ const PAGES = [
 
 // ---------- shared pieces ----------
 const wa = (text) => `https://wa.me/919063933933?text=${encodeURIComponent(text)}`;
+const DIRECTIONS = "https://www.google.com/maps/dir//NAGARJUNA+DIGITALS,+MEJISTIC+COMPLEX,+Cinema+Rd,+Suryanarayana+Puram,+Kakinada,+Andhra+Pradesh+533001/";
 const plain = (s) => s.replace(/&amp;/g, "&");
+// the main photo has a 640 wide copy for phones (Src/Pages/small)
+const small = (file, w) => fs.existsSync(path.join(ROOT, `Src/Pages/small/${file}.webp`)) ? ` srcset="../Src/Pages/small/${file}.webp 640w, ../Src/Pages/${file}.webp ${w}w" sizes="(max-width: 760px) 92vw, 40vw"` : "";
 const footer = (up) => `    <footer class="site-footer">
         <div class="wrap">
             <div class="site-footer__cols">
@@ -382,7 +429,7 @@ function render(p) {
     <header class="page-bar">
         <div class="wrap">
             <a class="brand" href="../">
-                <img class="brand__logo" src="../Src/ND_Logo_128.png" alt="" width="48" height="48">
+                <img class="brand__logo" src="../Src/ND_Logo_128.webp" alt="" width="48" height="48">
                 <span class="brand__text"><strong>Nagarjuna Digitals</strong><small lang="te">నాగార్జున డిజిటల్స్</small></span>
             </a>
             <nav class="page-nav" aria-label="Main">
@@ -405,9 +452,10 @@ function render(p) {
                 <p class="page__intro">${p.intro}</p>${p.facts ? `
                 <dl class="facts">${p.facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>` : ""}
                 ${buttons}
+                <p class="service__call"><a href="tel:+919063933933">Call 90639 33933</a> <a href="${DIRECTIONS}" target="_blank" rel="noopener">Get directions</a></p>
                 <p class="service__by">ND Flex by Nagarjuna Digitals, Cinema Road, Kakinada.</p>
             </div>${p.photo ? `
-            <img src="../Src/Pages/${file}.webp" alt="${alt}" width="${w}" height="${h}" fetchpriority="high" decoding="async">` : ""}
+            <img src="../Src/Pages/${file}.webp"${small(file, w)} alt="${alt}" width="${w}" height="${h}" fetchpriority="high" decoding="async">` : ""}
         </div>
 
 ${p.sections.map(([title, body]) => `        <section class="service__part">
@@ -443,7 +491,8 @@ ${p.related.map((slug) => SERVICES.find((s) => s.slug === slug)).map((s) => `   
             <p>Comparing shops? Read <a href="../${GUIDE}/">how to choose a flex printing shop in Kakinada</a>, or see <a href="../services/">all services and prices</a>.</p>`}
             <div class="page__more">
                 <a class="btn btn--primary" href="${wa(message)}" target="_blank" rel="noopener">${p.guide || help ? "Ask on WhatsApp" : "Order on WhatsApp"}</a>
-                <a class="btn btn--light" href="../contact/">Find our shop</a>
+                <a class="btn btn--light" href="tel:+919063933933">Call 90639 33933</a>
+                <a class="btn btn--light" href="${DIRECTIONS}" target="_blank" rel="noopener">Get directions</a>
             </div>
         </section>
     </main>
@@ -455,7 +504,7 @@ ${footer("../")}
 `;
 }
 
-module.exports = { PAGES, SERVICES, PRICE, GUIDE, render, footer, social, ROOT };
+module.exports = { PAGES, SERVICES, PRICE, GUIDE, render, footer, social, BUSINESS, ROOT };
 if (require.main === module) for (const p of PAGES) {
   fs.mkdirSync(path.join(ROOT, p.slug), { recursive: true });
   fs.writeFileSync(path.join(ROOT, p.slug, "index.html"), render(p));

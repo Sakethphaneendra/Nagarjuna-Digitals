@@ -29,6 +29,15 @@ test("business details for Google are valid", () => {
   const data = JSON.parse(html.match(/ld\+json">([\s\S]*?)<\/script>/)[1]);
   assert.equal(data["@graph"][0].address.addressLocality, "Kakinada");
 });
+test("the starting prices Google is given match the price lists", () => {
+  global.window = global.window || {}; require("../flex-prices.js");
+  const offers = JSON.parse(html.match(/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"][0].hasOfferCatalog.itemListElement;
+  const min = (name) => offers.find((o) => o.itemOffered.name === name).priceSpecification.minPrice;
+  const flex = Math.min(...Object.values(window.ND_FLEX.table).flatMap((row) => Object.values(row)));
+  assert.equal(min("Flex Printing"), flex); assert.equal(min("Banner Printing"), flex);
+  const { PRICE } = require("../tools/pages.js");
+  assert.equal(min("Vinyl Printing"), 6 * PRICE.vinyl); assert.equal(min("Sticker Printing"), PRICE.a4); assert.equal(min("Poster Printing"), PRICE.a4);
+});
 test("Google gets PNG or ICO icons, the shop's name and its logo", () => {
   const icons = [...html.matchAll(/<link rel="(?:apple-touch-)?icon"[^>]*href="([^"]+)"/g)].map((m) => m[1]);
   assert.ok(icons.length >= 3);
