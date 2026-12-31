@@ -38,6 +38,13 @@ test("the starting prices Google is given match the price lists", () => {
   const { PRICE } = require("../tools/pages.js");
   assert.equal(min("Vinyl Printing"), 6 * PRICE.vinyl); assert.equal(min("Sticker Printing"), PRICE.a4); assert.equal(min("Poster Printing"), PRICE.a4);
 });
+test("the main phone Google is given is Mahesh's, as the owner chose", () => {
+  for (const f of ["index.html", "contact/index.html"]) {
+    const s = read(f), business = JSON.parse(s.match(/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"].find((x) => x["@type"] === "LocalBusiness");
+    assert.equal(business.telephone, "+91-9000606262", f);
+    assert.match(s.match(/name="description" content="([^"]*)"/)[1], /90006 06262/, f);
+  }
+});
 test("Google gets PNG or ICO icons, the shop's name and its logo", () => {
   const icons = [...html.matchAll(/<link rel="(?:apple-touch-)?icon"[^>]*href="([^"]+)"/g)].map((m) => m[1]);
   assert.ok(icons.length >= 3);
